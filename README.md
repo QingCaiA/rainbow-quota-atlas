@@ -8,6 +8,9 @@
 
 [论文与主定理](THEOREMS.md)　·　[证明依赖](DEPENDENCIES.md)　·　[固定版本与 DOI](ARCHIVE.md)　·　[复核与引用](CITATION.md)　·　[English](ENGLISH.md)
 
+> **实验定位与 AI 分工置顶说明（Important Scope & Human–AI Disclosure）：**  
+> 本总库汇总的是 **2026 年 12 月 12–13 日**一次由研究者（**QingCaiA / Qiaoyi Huang**）发起、由 **OpenAI Codex（GPT-6.3 Astra）** 执行完成的探索性 AI 自动化数学研究实验归档。所链各轮项目的数学论证、Lean 4 形式化源码、核验脚本及文字说明均由 Codex 生成，**发起人尚未对底层数学证明作个人独立核验**。此处汇总的 58 个已公开版本与对应 Zenodo DOI 均为可复核的实验记录与数据集，**不应视为 58 篇或 97 篇独立同行评审人类论文**；全部结果均未经外部同行评审，亦不据此主张全球优先权。完整人机分工、交互证据与实证审计见主审计仓库：[QingCaiA/codex-math-research-audit](https://github.com/QingCaiA/codex-math-research-audit)。
+
 预先指定每种颜色必须涂多少条边。完全图大到什么程度，才能对**每一份**合法配额都找到一个染色，避开指定的彩虹图？
 
 ## 从两条松链看无穷多个增长阶
@@ -42,4 +45,4 @@
 - 尚无适用于任意粘合或一般退化度二图的完备判据。特定底树的选根法则依赖明确的挂臂条件。
 - 对数修正、删点和禁色存在不同的量词。受限配额或目标随色数增长的结论不能直接替代固定图的原始阈值。
 
-本索引由 QingCaiA 借助 OpenAI Codex 整理。原项目说明了 AI 在研究、证明、形式化和写作中的参与。这里提供可复核的版本记录，未据此认定全球优先权、同行评审或期刊录用。原成果的许可、来源和复核范围见[引用说明](CITATION.md)。
+本索引及所链各轮项目的数学论证、Lean 4 形式化与说明文稿均由 OpenAI Codex（GPT-6.3 Astra）在 QingCaiA 发起与高层治理下执行生成，发起人尚未对底层数学证明作个人独立核验。完整人机分工与交互审计见 [codex-math-research-audit](https://github.com/QingCaiA/codex-math-research-audit)。这里提供可复核的版本记录，未据此认定全球优先权、同行评审或期刊录用。原成果的许可、来源和复核范围见[引用说明](CITATION.md)。
