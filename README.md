@@ -1,5 +1,7 @@
 # 彩虹图的逐色配额阈值
 
+[专题包 v1.0.0](https://doi.org/10.5281/zenodo.25149212) · [跨版本 DOI](https://doi.org/10.5281/zenodo.25149211)
+
 [专题导读：根的位置、打包与删除](studies/README.md) · [混合删除的指数跳变](studies/rainbow-root-directions/PAPER.md) · [单臂接合与分子障碍](studies/rainbow-arm-closure/PAPER.md)
 
 **Rainbow quota thresholds**　·　QingCaiA　·　Lean 4

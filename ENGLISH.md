@@ -1,5 +1,7 @@
 # How to read the results
 
+[Zenodo collection v1.0.0](https://doi.org/10.5281/zenodo.25149212) · [All versions](https://doi.org/10.5281/zenodo.25149211)
+
 [Five linked studies of attachments, packings and deletion](studies/README.md#english-guide)
 
 [中文总览](README.md) · [Theorems and Lean declarations](THEOREMS.md) · [Pinned sources and DOIs](ARCHIVE.md) · [Citation guide](CITATION.md)

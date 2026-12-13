@@ -1,5 +1,7 @@
 # 根的位置、打包与删除如何改变彩虹图配额阈值？
 
+[Zenodo collection v1.0.0](https://doi.org/10.5281/zenodo.25149212) · [All versions](https://doi.org/10.5281/zenodo.25149211)
+
 **Rainbow quota thresholds for rooted graphs: attachments, packings and deletion**
 
 QingCaiA · 2026-12-13 · v1.0.0 · Lean 4.19.0

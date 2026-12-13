@@ -2,6 +2,12 @@
 
 [专题导读：根的位置、打包与删除](studies/README.md) · [混合删除的指数跳变](studies/rainbow-root-directions/PAPER.md) · [单臂接合与分子障碍](studies/rainbow-arm-closure/PAPER.md)
 
+## 引用五项研究的专题包
+
+> QingCaiA (2026). *Rainbow quota thresholds for rooted graphs: attachments, packings and deletion*. Version 1.0.0. Zenodo. [10.5281/zenodo.25149212](https://doi.org/10.5281/zenodo.25149212)
+
+若引用某一项结果，请同时注明对应的项目名与 Lean 声明。第 106、107、109、110、111 项共用此归档。[跨版本 DOI](https://doi.org/10.5281/zenodo.25149211) 用于引用整个专题系列。
+
 [总览](README.md) · [版本档案](ARCHIVE.md) · [机器可读清单](versions.csv)
 
 ## 引用一个结果
