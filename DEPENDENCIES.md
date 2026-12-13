@@ -1,5 +1,7 @@
 # 核心证明如何衔接
 
+[专题导读：根的位置、打包与删除](studies/README.md) · [混合删除的指数跳变](studies/rainbow-root-directions/PAPER.md) · [单臂接合与分子障碍](studies/rainbow-arm-closure/PAPER.md)
+
 [总览](README.md) · [主定理](THEOREMS.md) · [版本与 DOI](ARCHIVE.md)
 
 下图标出阅读主线。边上的文字区分方法来源、上界、推论和相互对照。每个结果是否能独立推出另一个结果，须回到对应声明及假设检查。

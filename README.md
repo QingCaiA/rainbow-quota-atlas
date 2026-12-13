@@ -1,5 +1,7 @@
 # 彩虹图的逐色配额阈值
 
+[专题导读：根的位置、打包与删除](studies/README.md) · [混合删除的指数跳变](studies/rainbow-root-directions/PAPER.md) · [单臂接合与分子障碍](studies/rainbow-arm-closure/PAPER.md)
+
 **Rainbow quota thresholds**　·　QingCaiA　·　Lean 4
 
 [论文与主定理](THEOREMS.md)　·　[证明依赖](DEPENDENCIES.md)　·　[固定版本与 DOI](ARCHIVE.md)　·　[复核与引用](CITATION.md)　·　[English](ENGLISH.md)
@@ -30,7 +32,7 @@
 
 固定有限简单图 $H$。对正整数 $k$，$g(H,k)$ 是满足下列条件的最小起点 $N$。对每个 $n\ge N$ 以及每个满足 $\sum_i e_i=\binom n2$ 的有序非负整数向量 $(e_1,\ldots,e_k)$，都存在一个完全图 $K_n$ 的边染色，颜色 $i$ 恰好使用 $e_i$ 次，且没有彩虹 $H$。若不存在起点则记为无穷。副本允许额外边，目标的全部无向边必须两两异色，包括不同分量上的边。
 
-原问题见 [Wu 与 Yan 的定义 1.3 和问题 1.5](https://arxiv.org/pdf/2309.05606v1#page=2)。这里汇集 56 个已公开的研究版本。历史编号仅用于对应原证明。共用依赖、短推论和补充核验不计为彼此独立的研究突破。
+原问题见 [Wu 与 Yan 的定义 1.3 和问题 1.5](https://arxiv.org/pdf/2309.05606v1#page=2)。这里汇集 58 个已公开的研究版本。历史编号仅用于对应原证明。共用依赖、短推论和补充核验不计为彼此独立的研究突破。
 
 ## 尚未解决
 

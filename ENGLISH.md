@@ -1,5 +1,7 @@
 # How to read the results
 
+[Five linked studies of attachments, packings and deletion](studies/README.md#english-guide)
+
 [中文总览](README.md) · [Theorems and Lean declarations](THEOREMS.md) · [Pinned sources and DOIs](ARCHIVE.md) · [Citation guide](CITATION.md)
 
 Fix a finite simple graph $H$. The threshold $g(H,k)$ is the least $N$ such that for **every** $n\ge N$ and **every** ordered vector of $k$ nonnegative integers summing to $\binom{n}{2}$, some edge colouring of $K_n$ realizes the prescribed counts exactly and avoids a rainbow copy of $H$. A copy need not be induced. All its edges must have distinct colours, even across components. If no such threshold exists, set it to infinity. See [Wu and Yan, Definition 1.3 and Problem 1.5](https://arxiv.org/pdf/2309.05606v1#page=2).

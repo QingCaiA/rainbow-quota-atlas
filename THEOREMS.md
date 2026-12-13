@@ -1,5 +1,7 @@
 # 从数学结论到 Lean 声明
 
+[专题导读：根的位置、打包与删除](studies/README.md) · [混合删除的指数跳变](studies/rainbow-root-directions/PAPER.md) · [单臂接合与分子障碍](studies/rainbow-arm-closure/PAPER.md)
+
 [总览](README.md) · [历史版本](ARCHIVE.md) · [证明依赖](DEPENDENCIES.md)
 
 每行选取一个可定位的声明。正文给出构造、符号和完整证明。定理表列出辅助命题、量词、常数和其他依赖。

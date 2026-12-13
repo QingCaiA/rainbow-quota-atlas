@@ -1,5 +1,7 @@
 # 复核和引用建议
 
+[专题导读：根的位置、打包与删除](studies/README.md) · [混合删除的指数跳变](studies/rainbow-root-directions/PAPER.md) · [单臂接合与分子障碍](studies/rainbow-arm-closure/PAPER.md)
+
 [总览](README.md) · [版本档案](ARCHIVE.md) · [机器可读清单](versions.csv)
 
 ## 引用一个结果
