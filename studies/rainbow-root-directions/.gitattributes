@@ -1,0 +1,3 @@
+* text=auto eol=lf
+# Preserve verified Lean input bytes across platforms.
+*.lean -text diff whitespace=cr-at-eol

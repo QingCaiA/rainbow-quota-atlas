@@ -1,0 +1,4 @@
+Normalized threshold diagnostics: 126 rows. No assertion on Lean size cutoffs.
+t=12 a=144 orientated banned mass=1260 max union=2124 cap=3456
+t=13 a=200 orientated banned mass=1482 max union=2682 cap=5200
+t=18 a=300 orientated banned mass=2862 max union=4662 cap=10800

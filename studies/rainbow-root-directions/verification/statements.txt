@@ -1,0 +1,599 @@
+def Rainbow.Matches : {k n : ℕ} → (Fin k → ℕ) → (Fin n → Fin n → Fin k) → Prop :=
+fun {k n : ℕ} (w : Fin k → ℕ) (c : Fin n → Fin n → Fin k) =>
+  (∀ (x y : Fin n), c x y = c y x) ∧ ∀ (i : Fin k), Rainbow.mass c Finset.univ {i} = 2 * w i
+def Rainbow.Graph.Copy.{u_1, u_2, u_3} : {W : Type u_1} →
+  {V : Type u_2} → {C : Type u_3} → (V → V → C) → Finset W → (W → W → Prop) → Prop :=
+fun {W : Type u_1} {V : Type u_2} {C : Type u_3} (c : V → V → C) (X : Finset W) (G : W → W → Prop) =>
+  ∃ (f : W → V),
+    Set.InjOn f ↑X ∧
+      ∀ x ∈ X, ∀ y ∈ X, G x y → ∀ u ∈ X, ∀ v ∈ X, G u v → c (f x) (f y) = c (f u) (f v) → x = u ∧ y = v ∨ x = v ∧ y = u
+def Rainbow.Graph.Universal.{u_1} : {W : Type u_1} → Finset W → (W → W → Prop) → ℕ → ℕ → Prop :=
+fun {W : Type u_1} (X : Finset W) (G : W → W → Prop) (k N : ℕ) =>
+  ∀ n ≥ N,
+    ∀ (w : Fin k → ℕ),
+      ∑ i : Fin k, w i = n.choose 2 →
+        ∃ (c : Fin n → Fin n → Fin k),
+          (∀ (x y : Fin n), c x y = c y x) ∧
+            (∀ (i : Fin k), Rainbow.mass c Finset.univ {i} = 2 * w i) ∧ ¬Rainbow.Graph.Copy c X G
+def Rainbow.ChainRate.loose : ℕ → ℕ → ℕ → Prop :=
+fun (m x y : ℕ) => x ≠ y ∧ ∃ i < m, 2 * i ≤ x ∧ x ≤ 2 * i + 2 ∧ 2 * i ≤ y ∧ y ≤ 2 * i + 2
+inductive Rainbow.Long.Run.{u_1, u_2} : {V : Type u_1} →
+  {C : Type u_2} →
+    [inst : DecidableEq V] → [inst : DecidableEq C] → (V → V → C) → Finset V → ℕ → V → V → Finset V → Finset C → Prop
+number of parameters: 6
+constructors:
+Rainbow.Long.Run.nil : ∀ {V : Type u_1} {C : Type u_2} [inst : DecidableEq V] [inst_1 : DecidableEq C] {c : V → V → C}
+  {S : Finset V} {u : V}, u ∈ S → Rainbow.Long.Run c S 0 u u {u} ∅
+Rainbow.Long.Run.step : ∀ {V : Type u_1} {C : Type u_2} [inst : DecidableEq V] [inst_1 : DecidableEq C] {c : V → V → C}
+  {S : Finset V} {n : ℕ} {u v x w : V} {T : Finset V} {P : Finset C},
+  u ∈ S →
+    Rainbow.Blade c S u (v, x) →
+      Rainbow.Long.Run c S n v w T P →
+        u ∉ T →
+          x ∉ T →
+            Disjoint (Rainbow.Long.ink c u v x) P →
+              Rainbow.Long.Run c S (n + 1) u w (insert u (insert x T)) (Rainbow.Long.ink c u v x ∪ P)
+def Rainbow.Long.Clear.{u_1, u_2} : {V : Type u_1} →
+  {C : Type u_2} →
+    [inst : DecidableEq V] → [inst : DecidableEq C] → (V → V → C) → Finset V → ℕ → V → V → Finset V → Finset C → Prop :=
+fun {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] (c : V → V → C) (S : Finset V) (n : ℕ) (v w : V)
+    (U : Finset V) (F : Finset C) =>
+  ∃ (T : Finset V) (P : Finset C), Rainbow.Long.Run c S n v w T P ∧ Disjoint T U ∧ Disjoint P F
+def Rainbow.Packing.Twin.{u_1, u_2} : {V : Type u_1} →
+  {C : Type u_2} →
+    [inst : DecidableEq V] → [inst : DecidableEq C] → (V → V → C) → Finset V → ℕ → V → Finset V → Finset C → Prop :=
+fun {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] (c : V → V → C) (S : Finset V) (d : ℕ) (v : V)
+    (T : Finset V) (P : Finset C) =>
+  ∃ (x : V) (y : V) (A : Finset V) (B : Finset V) (I : Finset C) (J : Finset C),
+    Rainbow.Long.Run c S d v x A I ∧
+      Rainbow.Long.Run c S d v y B J ∧ (∀ z ∈ A, z ∈ B → z = v) ∧ Disjoint I J ∧ T = A ∪ B ∧ P = I ∪ J
+def Rainbow.Packing.Fresh.{u_1, u_2} : {V : Type u_1} →
+  {C : Type u_2} →
+    [inst : DecidableEq V] → [inst : DecidableEq C] → (V → V → C) → Finset V → Finset C → V → ℕ → ℕ → Prop :=
+fun {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] (c : V → V → C) (S : Finset V) (F : Finset C) (v : V)
+    (d h : ℕ) =>
+  ∀ (U : Finset V) (G : Finset C), U.card ≤ h → G.card ≤ h → v ∉ U → ∃ (w : V), Rainbow.Long.Clear c S d v w U (F ∪ G)
+def Rainbow.Packing.roots.{u_1, u_2} : {V : Type u_1} →
+  {C : Type u_2} →
+    [inst : DecidableEq V] → [inst : DecidableEq C] → (V → V → C) → Finset V → Finset C → ℕ → ℕ → Finset V :=
+fun {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] (c : V → V → C) (S : Finset V) (F : Finset C)
+    (d h : ℕ) =>
+  {v ∈ S | Rainbow.Packing.Fresh c S F v d h}
+def Rainbow.Packing.Stock : {k : ℕ} → ℕ → ℕ → ℕ → ℕ → ℕ → (Fin k → ℕ) → Prop :=
+fun {k : ℕ} (r d L R n : ℕ) (e : Fin k → ℕ) =>
+  n ≤ Rainbow.Long.scale L R (4 * d + 4) ∧
+    (∀ (i : Fin k), e i ≤ Rainbow.Packing.ceilingAt L R d) ∧
+      ∀ i ≤ d,
+        1 ≤ i →
+          ∃ (B : Finset (Fin k)),
+            B.card = (Rainbow.Long.coefficient r + 6) * Rainbow.Packing.bulk L R d ∧
+              ∀ l ∈ B, e l = Rainbow.Long.amount L R d i
+def Rainbow.Packing.exponent : Bool → ℕ → ℕ :=
+fun (link : Bool) (d : ℕ) => if link = true then 2 * d + 2 else 2 * d + 1
+def Rainbow.Directions.Reach.{u_1, u_2} : {V : Type u_1} →
+  {C : Type u_2} → (V → V → C) → Finset V → Finset V → V → ℕ → ℕ → Prop :=
+fun {V : Type u_1} {C : Type u_2} (c : V → V → C) (S Y : Finset V) (x : V) (a q : ℕ) =>
+  ∀ Z ⊆ Y,
+    2 * a < Z.card →
+      x ∉ Z →
+        ∀ (U : Finset V) (F : Finset C),
+          U.card ≤ q → F.card ≤ q → ∃ z ∈ S, ∃ y ∈ Z, x ≠ z ∧ z ≠ y ∧ z ∉ U ∧ c x z ∉ F ∧ c z y ∉ F ∧ c x z ≠ c z y
+def Rainbow.Directions.Hop.{u_1, u_2} : {V : Type u_1} →
+  {C : Type u_2} → [inst : DecidableEq C] → (V → V → C) → Finset V → Finset C → V → ℕ → (V → Prop) → Prop :=
+fun {V : Type u_1} {C : Type u_2} [DecidableEq C] (c : V → V → C) (S : Finset V) (F : Finset C) (x : V) (q : ℕ)
+    (P : V → Prop) =>
+  ∀ (U : Finset V) (G : Finset C),
+    U.card ≤ q →
+      G.card ≤ q →
+        ∃ z ∈ S, ∃ y ∈ S, x ≠ z ∧ z ≠ y ∧ x ≠ y ∧ z ∉ U ∧ y ∉ U ∧ c x z ∉ F ∪ G ∧ c z y ∉ F ∪ G ∧ c x z ≠ c z y ∧ P y
+def Rainbow.Directions.Tower.{u_1, u_2} : {V : Type u_1} →
+  {C : Type u_2} →
+    [inst : DecidableEq V] → [inst : DecidableEq C] → (V → V → C) → Finset V → Finset C → ℕ → ℕ → V → Prop :=
+fun {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] (c : V → V → C) (S : Finset V) (F : Finset C)
+    (q : ℕ) =>
+  Nat.rec (motive := fun (x : ℕ) => V → Prop) (fun (v : V) => v ∈ S) fun (i : ℕ) (prev : V → Prop) (v : V) =>
+    v ∈ S ∧ Rainbow.Packing.Fresh c S F v (i + 1) q ∧ (1 ≤ i → Rainbow.Directions.Hop c S F v q prev)
+def Rainbow.Directions.pool.{u_1, u_2} : {V : Type u_1} →
+  {C : Type u_2} →
+    [inst : DecidableEq V] → [inst : DecidableEq C] → (V → V → C) → Finset V → Finset C → ℕ → ℕ → Finset V :=
+fun {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] (c : V → V → C) (S : Finset V) (F : Finset C)
+    (q d : ℕ) =>
+  Finset.filter (Rainbow.Directions.Tower c S F q d) S
+def Rainbow.Directions.Rich.{u_1, u_2} : {V : Type u_1} →
+  {C : Type u_2} → [inst : DecidableEq V] → [inst : DecidableEq C] → (V → V → C) → Finset V → ℕ → ℕ → ℕ → ℕ → Prop :=
+fun {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] (c : V → V → C) (S : Finset V) (H d L R : ℕ) =>
+  S.card ≤ Rainbow.Long.scale L R (4 * d + 4) ∧
+    (∀ (u v : V), c u v = c v u) ∧
+      (∀ (l : C), Rainbow.mass c S {l} ≤ 2 * Rainbow.Long.peak L R d) ∧
+        ∀ i ≤ d,
+          1 ≤ i →
+            ∃ (B : Finset C),
+              (∀ l ∈ B, Rainbow.mass c S {l} ≤ 2 * Rainbow.Long.amount L R d i) ∧
+                2 * ((Rainbow.Long.coefficient H + 4) * Rainbow.Packing.bulk L R d * Rainbow.Long.amount L R d i) ≤
+                  Rainbow.mass c S B
+def Rainbow.Directions.Turn.{u_1, u_2} : {V : Type u_1} →
+  {C : Type u_2} → (V → V → C) → Finset V → Finset V → Finset C → Prop :=
+fun {V : Type u_1} {C : Type u_2} (c : V → V → C) (H Y : Finset V) (F : Finset C) =>
+  ∃ v ∈ H, ∃ u ∈ H, ∃ y ∈ Y, v ≠ u ∧ v ≠ y ∧ u ≠ y ∧ c v u ∉ F ∧ c v y ∉ F ∧ c v u ≠ c v y
+def Rainbow.Directions.Shared : {k : ℕ} → ℕ → ℕ → ℕ → ℕ → (Fin k → ℕ) → Prop :=
+fun {k : ℕ} (r h n x : ℕ) (e : Fin k → ℕ) =>
+  ∀ (c : Fin n → Fin n → Fin k),
+    Rainbow.Matches e c →
+      ∀ d ≤ r,
+        1 ≤ d →
+          ∀ (S : Finset (Fin n)) (F : Finset (Fin k)),
+            Rainbow.Directions.fee r h * (n - S.card) * x ^ d ≤ k →
+              Rainbow.Directions.fee r h * (F.card + 1) * x ^ (2 * d + 1) ≤ k →
+                k < Rainbow.Directions.fee r h * (Rainbow.Directions.pool c S F h d).card * x ^ d ∧
+                  (2 ≤ d →
+                    Rainbow.Directions.fee r h * F.card * x ^ (2 * d + 2) ≤ k →
+                      Rainbow.Directions.Turn c (Rainbow.Directions.pool c S F h d)
+                        (Rainbow.Directions.pool c S F h (d - 1)) F)
+inductive Rainbow.Directions.Shape : Type
+number of parameters: 0
+constructors:
+Rainbow.Directions.Shape.seed : ℕ → Rainbow.Directions.Shape
+Rainbow.Directions.Shape.add : Rainbow.Directions.Shape → Rainbow.Directions.Shape → Rainbow.Directions.Shape
+def Rainbow.Directions.depth : Rainbow.Directions.Shape → ℕ :=
+Rainbow.Directions.Shape.rec (fun (d : ℕ) => d) fun (x x : Rainbow.Directions.Shape) (a x : ℕ) => a
+def Rainbow.Directions.cost : Rainbow.Directions.Shape → ℕ :=
+Rainbow.Directions.Shape.rec (fun (d : ℕ) => 6 * d + 2) fun (x x_1 : Rainbow.Directions.Shape) (a b : ℕ) => a + b + 2
+def Rainbow.Directions.Legal : Rainbow.Directions.Shape → Prop :=
+Rainbow.Directions.Shape.rec (fun (d : ℕ) => 1 ≤ d) fun (p t : Rainbow.Directions.Shape) (a b : Prop) =>
+  a ∧ b ∧ Rainbow.Directions.depth t < Rainbow.Directions.depth p
+inductive Rainbow.Directions.Tree.{u_1, u_2} : {V : Type u_1} →
+  {C : Type u_2} →
+    [inst : DecidableEq V] →
+      [inst : DecidableEq C] → (V → V → C) → Finset V → Rainbow.Directions.Shape → V → Finset V → Finset C → Prop
+number of parameters: 6
+constructors:
+Rainbow.Directions.Tree.seed : ∀ {V : Type u_1} {C : Type u_2} [inst : DecidableEq V] [inst_1 : DecidableEq C]
+  {c : V → V → C} {S : Finset V} {v : V} {d : ℕ} {T : Finset V} {P : Finset C},
+  Rainbow.Packing.Twin c S d v T P → Rainbow.Directions.Tree c S (Rainbow.Directions.Shape.seed d) v T P
+Rainbow.Directions.Tree.add : ∀ {V : Type u_1} {C : Type u_2} [inst : DecidableEq V] [inst_1 : DecidableEq C]
+  {c : V → V → C} {S : Finset V} {p t : Rainbow.Directions.Shape} {v w z : V} {T : Finset V} {P : Finset C}
+  {X : Finset V} {Q : Finset C},
+  Rainbow.Directions.Tree c S p v T P →
+    Rainbow.Directions.Tree c S t w X Q →
+      Disjoint T X →
+        Disjoint P Q →
+          z ∈ S →
+            z ∉ T →
+              z ∉ X →
+                c v z ∉ P ∪ Q →
+                  c z w ∉ P ∪ Q →
+                    c v z ≠ c z w →
+                      Rainbow.Directions.Tree c S (p.add t) v (insert z (T ∪ X))
+                        (insert (c v z) (insert (c z w) (P ∪ Q)))
+structure Rainbow.Directions.Pattern : Type
+number of parameters: 0
+fields:
+  Rainbow.Directions.Pattern.main : Rainbow.Directions.Shape
+  Rainbow.Directions.Pattern.peer : Rainbow.Directions.Shape
+  Rainbow.Directions.Pattern.tail : Rainbow.Directions.Shape
+  Rainbow.Directions.Pattern.double : Bool
+constructor:
+  Rainbow.Directions.Pattern.mk (main peer tail : Rainbow.Directions.Shape) (double : Bool) : Rainbow.Directions.Pattern
+def Rainbow.Directions.Pattern.r : Rainbow.Directions.Pattern → ℕ :=
+fun (p : Rainbow.Directions.Pattern) => Rainbow.Directions.depth p.main
+def Rainbow.Directions.Pattern.h : Rainbow.Directions.Pattern → ℕ :=
+fun (p : Rainbow.Directions.Pattern) =>
+  Rainbow.Directions.cost p.main + Rainbow.Directions.cost p.peer + Rainbow.Directions.cost p.tail + 3
+def Rainbow.Directions.Valid : Rainbow.Directions.Pattern → Prop :=
+fun (p : Rainbow.Directions.Pattern) =>
+  2 ≤ p.r ∧
+    Rainbow.Directions.Legal p.main ∧
+      (p.double = true →
+        Rainbow.Directions.Legal p.peer ∧
+          Rainbow.Directions.depth p.peer = p.r ∧
+            Rainbow.Directions.Legal p.tail ∧ Rainbow.Directions.depth p.tail < p.r)
+inductive Rainbow.Directions.Copy.{u_1, u_2} : {V : Type u_1} →
+  {C : Type u_2} →
+    [inst : DecidableEq V] →
+      [inst : DecidableEq C] → (V → V → C) → Finset V → Rainbow.Directions.Pattern → Finset V → Finset C → Prop
+number of parameters: 7
+constructors:
+Rainbow.Directions.Copy.one : ∀ {V : Type u_1} {C : Type u_2} [inst : DecidableEq V] [inst_1 : DecidableEq C]
+  {c : V → V → C} {S : Finset V} {p : Rainbow.Directions.Pattern} {v : V} {A : Finset V} {I : Finset C},
+  p.double = false → Rainbow.Directions.Tree c S p.main v A I → Rainbow.Directions.Copy c S p A I
+Rainbow.Directions.Copy.bend : ∀ {V : Type u_1} {C : Type u_2} [inst : DecidableEq V] [inst_1 : DecidableEq C]
+  {c : V → V → C} {S : Finset V} {p : Rainbow.Directions.Pattern} {v w y : V} {A B D : Finset V} {I J K : Finset C},
+  p.double = true →
+    Rainbow.Directions.Tree c S p.main v A I →
+      Rainbow.Directions.Tree c S p.peer w B J →
+        Rainbow.Directions.Tree c S p.tail y D K →
+          Disjoint B A →
+            Disjoint D (A ∪ B) →
+              Disjoint J I →
+                Disjoint K (I ∪ J) →
+                  c v w ≠ c v y →
+                    c v w ∉ I ∪ J ∪ K →
+                      c v y ∉ I ∪ J ∪ K →
+                        Rainbow.Directions.Copy c S p (A ∪ B ∪ D) (insert (c v w) (insert (c v y) (I ∪ J ∪ K)))
+inductive Rainbow.Directions.Copies.{u_1, u_2} : {V : Type u_1} →
+  {C : Type u_2} →
+    [inst : DecidableEq V] →
+      [inst : DecidableEq C] → (V → V → C) → Finset V → Rainbow.Directions.Pattern → ℕ → Finset V → Finset C → Prop
+number of parameters: 7
+constructors:
+Rainbow.Directions.Copies.empty : ∀ {V : Type u_1} {C : Type u_2} [inst : DecidableEq V] [inst_1 : DecidableEq C]
+  {c : V → V → C} {S : Finset V} {p : Rainbow.Directions.Pattern}, Rainbow.Directions.Copies c S p 0 ∅ ∅
+Rainbow.Directions.Copies.add : ∀ {V : Type u_1} {C : Type u_2} [inst : DecidableEq V] [inst_1 : DecidableEq C]
+  {c : V → V → C} {S : Finset V} {p : Rainbow.Directions.Pattern} {i : ℕ} {A B : Finset V} {I J : Finset C},
+  Rainbow.Directions.Copies c S p i A I →
+    Rainbow.Directions.Copy c S p B J →
+      Disjoint A B → Disjoint I J → Rainbow.Directions.Copies c S p (i + 1) (A ∪ B) (I ∪ J)
+def Rainbow.Directions.Mode : Rainbow.Directions.Pattern → ℕ → Bool :=
+fun (p : Rainbow.Directions.Pattern) (m : ℕ) => p.double && decide (2 ≤ m)
+def Rainbow.Directions.power : Rainbow.Directions.Pattern → ℕ → ℕ :=
+fun (p : Rainbow.Directions.Pattern) (m : ℕ) => Rainbow.Packing.exponent (Rainbow.Directions.Mode p m) p.r
+def Rainbow.Directions.unit : Rainbow.Directions.Pattern → ℕ :=
+fun (p : Rainbow.Directions.Pattern) => Rainbow.Directions.fee p.r p.h * (p.h + 1)
+def Rainbow.Directions.Works : Rainbow.Directions.Pattern → ℕ → ℕ → ℕ → Prop :=
+fun (p : Rainbow.Directions.Pattern) (m k N : ℕ) =>
+  ∀ n ≥ N,
+    ∀ (e : Fin k → ℕ),
+      ∑ i : Fin k, e i = n.choose 2 →
+        ∃ (c : Fin n → Fin n → Fin k),
+          Rainbow.Matches e c ∧
+            ∀ (T : Finset (Fin n)) (P : Finset (Fin k)), ¬Rainbow.Directions.Copies c Finset.univ p m T P
+def Rainbow.Directions.threshold : Rainbow.Directions.Pattern → ℕ → ℕ → ℕ :=
+fun (p : Rainbow.Directions.Pattern) (m k : ℕ) => sInf {N : ℕ | Rainbow.Directions.Works p m k N}
+def Rainbow.Directions.Possible : Rainbow.Directions.Pattern → ℕ → ℕ → ℕ → ℕ → ℕ → Prop :=
+fun (p : Rainbow.Directions.Pattern) (m k n t f : ℕ) =>
+  ∀ (e : Fin k → ℕ),
+    ∑ i : Fin k, e i = n.choose 2 →
+      ∃ (c : Fin n → Fin n → Fin k),
+        Rainbow.Matches e c ∧
+          ∃ (S : Finset (Fin n)) (F : Finset (Fin k)),
+            n - S.card ≤ t ∧
+              F.card ≤ f ∧
+                ∀ (T : Finset (Fin n)) (P : Finset (Fin k)), Rainbow.Directions.Copies c S p m T P → ¬Disjoint P F
+def Rainbow.Directions.Tail : Rainbow.Directions.Pattern → ℕ → ℕ → ℕ → ℕ → ℕ → Prop :=
+fun (p : Rainbow.Directions.Pattern) (m k t f N : ℕ) => ∀ n ≥ N, Rainbow.Directions.Possible p m k n t f
+def Rainbow.Directions.start : Rainbow.Directions.Pattern → ℕ → ℕ → ℕ → ℕ → ℕ :=
+fun (p : Rainbow.Directions.Pattern) (m k t f : ℕ) => sInf {N : ℕ | Rainbow.Directions.Tail p m k t f N}
+def Rainbow.Directions.weight : Rainbow.Directions.Pattern → ℕ → ℕ → ℕ → ℕ :=
+fun (p : Rainbow.Directions.Pattern) (t s x : ℕ) => max ((t + 1) * x ^ p.r) (s * x ^ Rainbow.Directions.power p s)
+def Rainbow.Directions.Order : (ℕ → ℕ) → ℕ → ℕ → Prop :=
+fun (g : ℕ → ℕ) (b a : ℕ) => ∃ (D : ℕ) (E : ℕ), ∀ᶠ (k : ℕ) in Filter.atTop, k ^ b ≤ D * g k ^ a ∧ g k ^ a ≤ E * k ^ b
+def Rainbow.Directions.budgetOf : (ℕ → ℝ) → ℕ → ℕ :=
+fun (L : ℕ → ℝ) (k : ℕ) => ⌊L k⌋₊ - 1
+Rainbow.Directions.boundary {t a : ℕ} (large : 12 ≤ t) (wide : 12 * t ≤ a) :
+  ∃ (H : Finset ℕ) (Y : Finset ℕ) (c : ℕ → ℕ → ℕ),
+    H.card = 3 * t ∧
+      Y.card = 3 * a ∧
+        Disjoint H Y ∧
+          (∀ (x y : ℕ), c x y = c y x) ∧
+            (∀ (i : ℕ), Rainbow.mass c (H ∪ Y) {i, 0} ≤ 2 * (t * a)) ∧
+              Rainbow.mass c (H ∪ Y) {0} = 3 * t * (3 * t - 1) ∧
+                (∀ x ∈ H, ∀ y ∈ Y, ∀ z ∈ Y, c x y = c x z) ∧ ¬Rainbow.Directions.Turn c H Y {0}
+Rainbow.Directions.safeOf {p : Rainbow.Directions.Pattern} {k m N : ℕ} (g : Rainbow.Directions.Works p m k N)
+  (t f : ℕ) : Rainbow.Directions.Tail p m k t f N
+Rainbow.Directions.starts {p : Rainbow.Directions.Pattern} {k m : ℕ} (valid : Rainbow.Directions.Valid p) (mp : 1 ≤ m)
+  (hk : 1 ≤ k) (t f : ℕ) : IsLeast {b : ℕ | Rainbow.Directions.Tail p m k t f b} (Rainbow.Directions.start p m k t f)
+Rainbow.Directions.zero {p : Rainbow.Directions.Pattern} {k m : ℕ} (valid : Rainbow.Directions.Valid p) (mp : 1 ≤ m)
+  (hk : 1 ≤ k) : Rainbow.Directions.start p m k 0 0 = Rainbow.Directions.threshold p m k
+Rainbow.Directions.splitScale {p : Rainbow.Directions.Pattern} {k t s : ℕ} (valid : Rainbow.Directions.Valid p)
+  (sp : 1 ≤ s) (v : Rainbow.Directions.unit p * (t + 1) ≤ k) (u : Rainbow.Directions.unit p * s ≤ k) :
+  ∃ (x : ℕ),
+    1 ≤ x ∧
+      Rainbow.Directions.unit p * Rainbow.Directions.weight p t s x ≤ k ∧
+        k < Rainbow.Directions.unit p * Rainbow.Directions.weight p t s (2 * x)
+Rainbow.Directions.affordable {p : Rainbow.Directions.Pattern} {k m t f x : ℕ} (valid : Rainbow.Directions.Valid p)
+  (mp : 1 ≤ m) (xp : 1 ≤ x) (large : Rainbow.Directions.dilation p ^ (2 * p.r) ≤ k)
+  (lo : Rainbow.Directions.unit p * Rainbow.Directions.weight p t (m + f) x ≤ k)
+  (hi : k < Rainbow.Directions.unit p * Rainbow.Directions.weight p t (m + f) (2 * x)) :
+  Rainbow.Directions.Tail p m k t f (Rainbow.Directions.multiplier p * k * x)
+Rainbow.Directions.critical {p : Rainbow.Directions.Pattern} {k m t f : ℕ} (valid : Rainbow.Directions.Valid p)
+  (mp : 1 ≤ m) (large : Rainbow.Directions.dilation p ^ (2 * p.r) ≤ k) (v : Rainbow.Directions.unit p * (t + 1) ≤ k)
+  (u : Rainbow.Directions.unit p * (m + f) ≤ k) :
+  let g := Rainbow.Directions.start p m k t f;
+  IsLeast {N : ℕ | Rainbow.Directions.Tail p m k t f N} g ∧
+    ∃ (x : ℕ),
+      1 ≤ x ∧
+        Rainbow.Directions.unit p * Rainbow.Directions.weight p t (m + f) x ≤ k ∧
+          k < Rainbow.Directions.unit p * Rainbow.Directions.weight p t (m + f) (2 * x) ∧
+            20 * k * x < g ∧ g ≤ Rainbow.Directions.multiplier p * k * x
+Rainbow.Directions.blocked.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S Y : Finset V}
+  {B : Finset C} {c : V → V → C} {x : V} {q a b A t : ℕ} (cap : Rainbow.Caps c S B b A) (ys : Y ⊆ S) (ap : 0 < a)
+  (price : A ≤ t * a) (fail : ¬Rainbow.Directions.Reach c S Y x a q) :
+  ∃ (E : Finset V) (F : Finset C),
+    E.card ≤ q + 2 * q * t ∧ F.card ≤ q ∧ ∀ z ∈ S, x ≠ z → z ∉ E → c x z ∉ F → a < (Rainbow.nbr c Y {c x z} z).card
+Rainbow.Directions.debit.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S Y : Finset V}
+  {B : Finset C} {c : V → V → C} {x : V} {q a b A t : ℕ} (cap : Rainbow.Caps c S B b A) (ys : Y ⊆ S) (ap : 0 < a)
+  (price : A ≤ t * a) (small : ∀ i ∈ B, Rainbow.mass c S {i} ≤ 2 * a) (hx : x ∈ S)
+  (bad : ¬Rainbow.Directions.Reach c S Y x a q) : (Rainbow.nbr c S B x).card ≤ q + 2 * q * t + q * a
+Rainbow.Directions.minimum {m k t f N : ℕ} {p : Rainbow.Directions.Pattern} (g : Rainbow.Directions.Tail p m k t f N) :
+  IsLeast {b : ℕ | Rainbow.Directions.Tail p m k t f b} (Rainbow.Directions.start p m k t f)
+Rainbow.Directions.colours {m k x t f : ℕ} {p : Rainbow.Directions.Pattern} (valid : Rainbow.Directions.Valid p)
+  (mp : 1 ≤ m) (xp : 1 ≤ x) (fit : x ^ p.r ≤ k)
+  (enough : k ≤ max 1 (m + f - 1) * x ^ Rainbow.Directions.power p (m + f)) :
+  Rainbow.Directions.Tail p m k t f ((8 * p.r + 12) * k * x)
+Rainbow.Directions.vertices {m k x t f : ℕ} {p : Rainbow.Directions.Pattern} (valid : Rainbow.Directions.Valid p)
+  (mp : 1 ≤ m) (xp : 1 ≤ x) (fit : x ^ p.r ≤ k) (enough : 2 * k ≤ t * x ^ p.r) :
+  Rainbow.Directions.Tail p m k t f ((8 * p.r + 12) * k * x)
+Rainbow.Directions.defeats {m k n x t f : ℕ} {p : Rainbow.Directions.Pattern} (valid : Rainbow.Directions.Valid p)
+  (mp : 1 ≤ m) (xp : 1 ≤ x) (light : Rainbow.Directions.unit p * Rainbow.Directions.weight p t (m + f) x ≤ k)
+  (lo : 20 * k ≤ n) (hi : n ≤ Rainbow.Packing.space p.r * k * x) : ¬Rainbow.Directions.Possible p m k n t f
+Rainbow.Directions.supply {n k r d h L R : ℕ} {e : Fin k → ℕ} {c : Fin n → Fin n → Fin k} {S : Finset (Fin n)}
+  {F : Finset (Fin k)} (hk : 1 ≤ k) (dr : d ≤ r) (pd : 1 ≤ d) (pl : 1 ≤ L) (pr : 1 ≤ R)
+  (hroom : h + 1 ≤ Rainbow.Long.budget r d) (st : Rainbow.Packing.Stock r d L R n e) (mt : Rainbow.Matches e c)
+  (wide : Rainbow.Directions.radius r (h + 1) ≤ R) (loss : n - S.card ≤ Rainbow.Packing.widthAt L R d)
+  (few : F.card < L) : 3 * Rainbow.Packing.widthAt L R d < (Rainbow.Directions.pool c S F h d).card
+Rainbow.Directions.levyPos (r h : ℕ) : 4 ≤ Rainbow.Directions.levy r h
+Rainbow.Directions.initialPos (r h : ℕ) : 1 ≤ Rainbow.Directions.initial r h
+Rainbow.Directions.fund {n k r h L R : ℕ} (pl : 1 ≤ L) (pr : 1 ≤ R)
+  (pay : Rainbow.Directions.levy r h * Rainbow.Packing.bulk L R r ≤ k) (lo : 20 * k ≤ n)
+  (fit : n ≤ Rainbow.Long.scale L R (4 * r + 4)) :
+  ∃ (e : Fin k → ℕ),
+    ∑ i : Fin k, e i = n.choose 2 ∧
+      (∃ (c : Fin n → Fin n → Fin k), Rainbow.Matches e c) ∧
+        ∀ d ≤ r, Rainbow.Packing.Stock (r + h) d (Rainbow.Packing.shift L R r d) R n e
+Rainbow.Directions.board {n k r h x : ℕ} (xp : 1 ≤ x) (large : Rainbow.Directions.initial r h * x ^ (2 * r + 1) ≤ k)
+  (fit : n ≤ Rainbow.Packing.space r * k * x) : ∃ (L : ℕ) (R : ℕ), Rainbow.Directions.Board r h k n x L R
+Rainbow.Directions.Board.rates {n k r d h L R x : ℕ} (g : Rainbow.Directions.Board r h k n x L R) (dr : d ≤ r) :
+  1 ≤ Rainbow.Packing.shift L R r d ∧
+    k ≤ Rainbow.Directions.price r h * (Rainbow.Packing.widthAt (Rainbow.Packing.shift L R r d) R d * x ^ d) ∧
+      k ≤ Rainbow.Directions.price r h * (Rainbow.Packing.shift L R r d * x ^ (2 * d + 1))
+Rainbow.Directions.least {k N m : ℕ} {p : Rainbow.Directions.Pattern} (h : Rainbow.Directions.Works p m k N) :
+  IsLeast {b : ℕ | Rainbow.Directions.Works p m k b} (Rainbow.Directions.threshold p m k)
+Rainbow.Directions.single {k x m : ℕ} {p : Rainbow.Directions.Pattern} (valid : Rainbow.Directions.Valid p) (xp : 1 ≤ x)
+  (fit : x ^ p.r ≤ k) (tm : 1 ≤ m) (big : k ≤ x ^ (2 * p.r + 1)) :
+  Rainbow.Directions.Works p m k ((8 * p.r + 12) * k * x)
+Rainbow.Directions.largeOrders {k x m : ℕ} {p : Rainbow.Directions.Pattern} (valid : Rainbow.Directions.Valid p)
+  (xp : 1 ≤ x) (fit : x ^ p.r ≤ k) (tm : 1 ≤ m) (big : k ≤ max 1 (m - 1) * x ^ Rainbow.Directions.power p m) :
+  Rainbow.Directions.Works p m k ((8 * p.r + 12) * k * x)
+Rainbow.Directions.fails {k x N m : ℕ} {p : Rainbow.Directions.Pattern} (valid : Rainbow.Directions.Valid p)
+  (xp : 1 ≤ x) (mp : 1 ≤ m) (small : Rainbow.Directions.unit p * m * x ^ Rainbow.Directions.power p m ≤ k)
+  (good : Rainbow.Directions.Works p m k N) : 20 * k * x < N
+Rainbow.Directions.twoSided {k m : ℕ} {p : Rainbow.Directions.Pattern} (valid : Rainbow.Directions.Valid p) (tm : 1 ≤ m)
+  (large : Rainbow.Directions.dilation p ^ (2 * p.r) ≤ k) (size : Rainbow.Directions.unit p * m ≤ k) :
+  IsLeast {N : ℕ | Rainbow.Directions.Works p m k N} (Rainbow.Directions.threshold p m k) ∧
+    ∃ (x : ℕ),
+      1 ≤ x ∧
+        Rainbow.Directions.unit p * m * x ^ Rainbow.Directions.power p m ≤ k ∧
+          k < Rainbow.Directions.unit p * m * (2 * x) ^ Rainbow.Directions.power p m ∧
+            20 * k * x < Rainbow.Directions.threshold p m k ∧
+              Rainbow.Directions.threshold p m k ≤ Rainbow.Directions.multiplier p * k * x
+Rainbow.Directions.powerLaw {k m : ℕ} {p : Rainbow.Directions.Pattern} (valid : Rainbow.Directions.Valid p) (tm : 1 ≤ m)
+  (large : Rainbow.Directions.dilation p ^ (2 * p.r) ≤ k) (size : Rainbow.Directions.unit p * m ≤ k) :
+  let a := Rainbow.Directions.power p m;
+  let g := Rainbow.Directions.threshold p m k;
+  IsLeast {N : ℕ | Rainbow.Directions.Works p m k N} g ∧
+    k ^ (a + 1) < Rainbow.Directions.unit p * m * g ^ a ∧ m * g ^ a ≤ Rainbow.Directions.multiplier p ^ a * k ^ (a + 1)
+Rainbow.Directions.expense.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S : Finset V}
+  {B : Finset C} {c : V → V → C} {q d H L R i : ℕ} (pd : 1 ≤ d) (dh : d ≤ H) (pl : 1 ≤ L) (pr : 1 ≤ R)
+  (wide : Rainbow.Directions.radius H q ≤ R) (w : Rainbow.Directions.Rich c S H d L R)
+  (prior : 2 ≤ d → 3 * Rainbow.Long.amount L R d 1 < (Rainbow.Directions.pool c S ∅ q (d - 1)).card) (pi : 1 ≤ i)
+  (small : ∀ l ∈ B, Rainbow.mass c S {l} ≤ 2 * Rainbow.Long.amount L R d i) :
+  let X := Rainbow.Packing.roots c S ∅ d q;
+  let D := Rainbow.Directions.pool c S ∅ q d;
+  ∑ v ∈ X \ D, (Rainbow.nbr c S B v).card ≤ Rainbow.Packing.bulk L R d * Rainbow.Long.amount L R d i
+Rainbow.Directions.levels.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S : Finset V}
+  {c : V → V → C} {q d H L R : ℕ} (pd : 1 ≤ d) (dh : d ≤ H) (pl : 1 ≤ L) (pr : 1 ≤ R)
+  (wide : Rainbow.Directions.radius H q ≤ R) (room : q ≤ Rainbow.Long.budget H d)
+  (w : Rainbow.Directions.Rich c S H d L R) :
+  3 * Rainbow.Packing.widthAt L R d < (Rainbow.Directions.pool c S ∅ q d).card
+Rainbow.Directions.Copies.size.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S T : Finset V}
+  {P : Finset C} {c : V → V → C} {m : ℕ} {p : Rainbow.Directions.Pattern} (g : Rainbow.Directions.Copies c S p m T P) :
+  T.card ≤ p.h * m ∧ P.card ≤ p.h * m
+Rainbow.Directions.Copies.hit.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S T : Finset V}
+  {F P : Finset C} {c : V → V → C} {m : ℕ} {p : Rainbow.Directions.Pattern} {b : Bool}
+  (g : Rainbow.Directions.Copies c S p m T P) (valid : Rainbow.Directions.Valid p) (allow : b = true → p.double = true)
+  (cover : ∀ (Y : Finset V) (Q : Finset C), Rainbow.Packing.Piece c S p.r b Y Q → ¬Disjoint Q F) : m ≤ (P ∩ F).card
+Rainbow.Directions.rate (p : Rainbow.Directions.Pattern) (m : ℕ) :
+  1 ≤ Rainbow.Directions.fee p.r p.h ∧
+    Rainbow.Directions.initial p.r p.h ≤ Rainbow.Directions.unit p ∧
+      1 ≤ Rainbow.Directions.unit p ∧
+        2 * p.r + 1 ≤ Rainbow.Directions.power p m ∧ Rainbow.Directions.power p m ≤ 2 * p.r + 2
+Rainbow.Directions.greedy {k n m x : ℕ} {p : Rainbow.Directions.Pattern} {e : Fin k → ℕ} {g : Fin n → Fin n → Fin k}
+  {W : Finset (Fin n)} {G : Finset (Fin k)} (valid : Rainbow.Directions.Valid p)
+  (common : Rainbow.Directions.Shared p.r p.h n x e) (mt : Rainbow.Matches e g)
+  (loss : Rainbow.Directions.fee p.r p.h * (n - W.card + p.h * m) * x ^ p.r ≤ k)
+  (col : Rainbow.Directions.fee p.r p.h * (G.card + (p.h + 1) * m) * x ^ (2 * p.r + 1) ≤ k)
+  (edges :
+    p.double = true → 1 ≤ m → Rainbow.Directions.fee p.r p.h * (G.card + p.h * (m - 1)) * x ^ (2 * p.r + 2) ≤ k) :
+  ∃ (T : Finset (Fin n)) (P : Finset (Fin k)), Rainbow.Directions.Copies g W p m T P ∧ Disjoint P G
+Rainbow.Directions.batch {k n m x : ℕ} {p : Rainbow.Directions.Pattern} {e : Fin k → ℕ} {g : Fin n → Fin n → Fin k}
+  (valid : Rainbow.Directions.Valid p) (common : Rainbow.Directions.Shared p.r p.h n x e) (mt : Rainbow.Matches e g)
+  (xp : 1 ≤ x) (pay : Rainbow.Directions.unit p * m * x ^ Rainbow.Directions.power p m ≤ k) :
+  ∃ (T : Finset (Fin n)) (P : Finset (Fin k)), Rainbow.Directions.Copies g Finset.univ p m T P
+Rainbow.Directions.product (L R d : ℕ) :
+  Rainbow.Long.peak L R d = Rainbow.Packing.widthAt L R d * Rainbow.Long.amount L R d 1 ∧
+    Rainbow.Long.peak L R d = Rainbow.Directions.side L R d ^ 2 ∧
+      Rainbow.Long.amount L R d 1 = R * Rainbow.Directions.side L R d
+Rainbow.Directions.sparse {q d H L R : ℕ} (dh : d ≤ H) (pl : 1 ≤ L) (pr : 1 ≤ R)
+  (wide : Rainbow.Directions.radius H q ≤ R) :
+  2 * d * Rainbow.Directions.toll (Rainbow.Directions.side L R d) q ≤ Rainbow.Long.amount L R d 1 ∧
+    q + 1 ≤ Rainbow.Packing.widthAt L R d
+Rainbow.Directions.badCost.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S X Y : Finset V}
+  {B : Finset C} {c : V → V → C} {q d L R i : ℕ} (pd : 2 ≤ d) (pl : 1 ≤ L) (pr : 1 ≤ R)
+  (sn : S.card ≤ Rainbow.Long.scale L R (4 * d + 4)) (sc : ∀ (u v : V), c u v = c v u)
+  (cap : ∀ (l : C), Rainbow.mass c S {l} ≤ 2 * Rainbow.Long.peak L R d) (pi : 1 ≤ i)
+  (small : ∀ l ∈ B, Rainbow.mass c S {l} ≤ 2 * Rainbow.Long.amount L R d i) (xs : X ⊆ S)
+  (sz : X.card ≤ Rainbow.Long.amount L R d 1) (ys : Y ⊆ S)
+  (bad : ∀ v ∈ X, ¬Rainbow.Directions.Reach c S Y v (Rainbow.Long.amount L R d 1) q) (large : 4 * q ≤ R) :
+  ∑ v ∈ X, (Rainbow.nbr c S B v).card ≤ Rainbow.Packing.bulk L R d * Rainbow.Long.amount L R d i
+Rainbow.Directions.dropCost.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S : Finset V}
+  {c : V → V → C} (sc : ∀ (x y : V), c x y = c y x) (X D : Finset V) (B : Finset C) :
+  Rainbow.mass c S B ≤ Rainbow.mass c (S \ X) B + 2 * (D.card * S.card + ∑ v ∈ X \ D, (Rainbow.nbr c S B v).card)
+Rainbow.Directions.down.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S : Finset V}
+  {c : V → V → C} {d H L R : ℕ} (pr : 1 ≤ R) (w : Rainbow.Directions.Rich c S H (d + 1) L R) :
+  Rainbow.Directions.Rich c S H d (L * R ^ 4) R ∧
+    Rainbow.Packing.widthAt (L * R ^ 4) R d = Rainbow.Long.amount L R (d + 1) 1
+Rainbow.Directions.towerStep.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S : Finset V}
+  {F : Finset C} {c : V → V → C} {x : V} {q d : ℕ} :
+  Rainbow.Directions.Tower c S F q (d + 1) x =
+    (x ∈ S ∧
+      Rainbow.Packing.Fresh c S F x (d + 1) q ∧
+        (1 ≤ d → Rainbow.Directions.Hop c S F x q (Rainbow.Directions.Tower c S F q d)))
+Rainbow.Directions.member.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S : Finset V}
+  {F : Finset C} {c : V → V → C} {x : V} {q d : ℕ} :
+  x ∈ Rainbow.Directions.pool c S F q d ↔ x ∈ S ∧ Rainbow.Directions.Tower c S F q d x
+Rainbow.Directions.subroots.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S : Finset V}
+  {F : Finset C} {c : V → V → C} {q d : ℕ} (pd : 1 ≤ d) :
+  Rainbow.Directions.pool c S F q d ⊆ Rainbow.Packing.roots c S F d q
+Rainbow.Directions.hopOf.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S Y : Finset V}
+  {c : V → V → C} {x : V} {q a : ℕ} (ys : Y ⊆ S) (wide : 2 * a + q + 1 < Y.card) {P : V → Prop} (ready : ∀ v ∈ Y, P v)
+  (ok : Rainbow.Directions.Reach c S Y x a q) : Rainbow.Directions.Hop c S ∅ x q P
+Rainbow.Directions.peel.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S X : Finset V}
+  {B : Finset C} {c : V → V → C} {b A : ℕ} (cap : Rainbow.Caps c S B b A) (xs : X ⊆ S) (q : ℕ) :
+  ∃ Y ⊆ X, X.card ≤ Y.card + Rainbow.Directions.toll b q ∧ ∀ x ∈ Y, Rainbow.Directions.Exit c X (q + 1) x
+Rainbow.Directions.shortFresh.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S : Finset V}
+  {F : Finset C} {c : V → V → C} {x : V} {q d : ℕ} (h : Rainbow.Packing.Fresh c S F x (d + 1) q) :
+  Rainbow.Packing.Fresh c S F x d q
+Rainbow.Directions.prune.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S X : Finset V}
+  {B : Finset C} {c : V → V → C} {q b A d : ℕ} (cap : Rainbow.Caps c S B b A) (xs : X ⊆ S)
+  (available : ∀ x ∈ X, Rainbow.Packing.Fresh c S ∅ x d q) :
+  ∃ Y ⊆ X, X.card ≤ Y.card + 2 * d * Rainbow.Directions.toll b q ∧ ∀ x ∈ Y, Rainbow.Directions.Tower c S ∅ q d x
+Rainbow.Directions.unmerge.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S : Finset V}
+  {F : Finset C} {c : V → V → C} {x : V} {q d : ℕ} {j : C}
+  (h : Rainbow.Directions.Tower (Rainbow.Packing.mask c F j) S ∅ (q + 1) d x) : Rainbow.Directions.Tower c S F q d x
+Rainbow.Directions.relax.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S : Finset V}
+  {F : Finset C} {c : V → V → C} {x : V} {q d : ℕ} {D : Finset C} (sub : D ⊆ F)
+  (h : Rainbow.Directions.Tower c S F q d x) : Rainbow.Directions.Tower c S D q d x
+Rainbow.Directions.lowPower {g k D x s a : ℕ} (kp : 0 < k) (h : k < D * (s * (2 * x) ^ a)) (l : 20 * k * x < g) :
+  k ^ (a + 1) < D * s * g ^ a
+Rainbow.Directions.highPower {g k M x s a : ℕ} (h : s * x ^ a ≤ k) (l : g ≤ M * k * x) : s * g ^ a ≤ M ^ a * k ^ (a + 1)
+Rainbow.Directions.envelope {k t m f : ℕ} {p : Rainbow.Directions.Pattern} (valid : Rainbow.Directions.Valid p)
+  (mp : 1 ≤ m) (large : Rainbow.Directions.dilation p ^ (2 * p.r) ≤ k) (v : Rainbow.Directions.unit p * (t + 1) ≤ k)
+  (u : Rainbow.Directions.unit p * (m + f) ≤ k) :
+  let g := Rainbow.Directions.start p m k t f;
+  let a := Rainbow.Directions.power p (m + f);
+  (t + 1) * g ^ p.r ≤ Rainbow.Directions.multiplier p ^ p.r * k ^ (p.r + 1) ∧
+    (m + f) * g ^ a ≤ Rainbow.Directions.multiplier p ^ a * k ^ (a + 1) ∧
+      (k ^ (p.r + 1) < Rainbow.Directions.unit p * (t + 1) * g ^ p.r ∨
+        k ^ (a + 1) < Rainbow.Directions.unit p * (m + f) * g ^ a)
+Rainbow.Directions.secondOnly {x s a b : ℕ} (xp : 1 ≤ x) (sp : 1 ≤ s) (le : b ≤ a) :
+  max ((0 + 1) * x ^ b) (s * x ^ a) = s * x ^ a
+Rainbow.Directions.coloursOnly {k m f : ℕ} {p : Rainbow.Directions.Pattern} (valid : Rainbow.Directions.Valid p)
+  (mp : 1 ≤ m) (large : Rainbow.Directions.dilation p ^ (2 * p.r) ≤ k) (u : Rainbow.Directions.unit p * (m + f) ≤ k) :
+  let g := Rainbow.Directions.start p m k 0 f;
+  let a := Rainbow.Directions.power p (m + f);
+  k ^ (a + 1) < Rainbow.Directions.unit p * (m + f) * g ^ a ∧
+    (m + f) * g ^ a ≤ Rainbow.Directions.multiplier p ^ a * k ^ (a + 1)
+Rainbow.Directions.fixedErasure {m : ℕ} {p : Rainbow.Directions.Pattern} (valid : Rainbow.Directions.Valid p)
+  (mp : 1 ≤ m) (f : ℕ) :
+  Rainbow.Directions.Order (fun (k : ℕ) => Rainbow.Directions.start p m k 0 f) (Rainbow.Directions.power p (m + f) + 1)
+    (Rainbow.Directions.power p (m + f))
+Rainbow.Directions.jump {p : Rainbow.Directions.Pattern} (valid : Rainbow.Directions.Valid p)
+  (joint : p.double = true) :
+  Rainbow.Directions.Order (Rainbow.Directions.threshold p 1) (2 * p.r + 2) (2 * p.r + 1) ∧
+    Rainbow.Directions.Order (fun (k : ℕ) => Rainbow.Directions.start p 1 k 0 1) (2 * p.r + 3) (2 * p.r + 2) ∧
+      ¬Rainbow.Directions.Order (fun (k : ℕ) => Rainbow.Directions.start p 1 k 0 1) (2 * p.r + 2) (2 * p.r + 1)
+Rainbow.Directions.shields {k x r n : ℕ} (hr : 1 ≤ r) (xp : 1 ≤ x) (fit : x ^ r ≤ k) (hn : (8 * r + 12) * k * x ≤ n)
+  (e : Fin k → ℕ) (sum : ∑ i : Fin k, e i = n.choose 2) :
+  ∃ (c : Fin n → Fin n → Fin k),
+    Rainbow.Matches e c ∧
+      ∃ (Z : ℕ → Finset (Fin n)),
+        Antitone Z ∧
+          ∀ d ≤ r,
+            1 ≤ d →
+              (Z d).card * x ^ d ≤ 2 * k ∧
+                (∀ q ≥ 1, Rainbow.Directions.pool c Finset.univ ∅ q d ⊆ Z d) ∧
+                  ∀ (p : Rainbow.Directions.Pattern),
+                    Rainbow.Directions.Valid p →
+                      p.r = d →
+                        ∀ (T : Finset (Fin n)) (P : Finset (Fin k)),
+                          ¬Rainbow.Directions.Copy c (Finset.univ \ Z d) p T P
+Rainbow.Directions.Copy.lift.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S A Y : Finset V}
+  {I : Finset C} {c : V → V → C} {p : Rainbow.Directions.Pattern} (g : Rainbow.Directions.Copy c S p A I) (s : S ⊆ Y) :
+  A ⊆ S ∧ Rainbow.Directions.Copy c Y p A I
+Rainbow.Directions.Copy.size.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S A : Finset V}
+  {I : Finset C} {c : V → V → C} {p : Rainbow.Directions.Pattern} (g : Rainbow.Directions.Copy c S p A I) :
+  A.card ≤ p.h ∧ I.card ≤ p.h
+Rainbow.Directions.Copy.core.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S A : Finset V}
+  {I : Finset C} {c : V → V → C} {p : Rainbow.Directions.Pattern} (g : Rainbow.Directions.Copy c S p A I)
+  (valid : Rainbow.Directions.Valid p) {b : Bool} (allow : b = true → p.double = true) :
+  ∃ (T : Finset V) (P : Finset C), Rainbow.Packing.Piece c S p.r b T P ∧ P ⊆ I
+Rainbow.Directions.assemble.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S : Finset V}
+  {F : Finset C} {c : V → V → C} {p : Rainbow.Directions.Pattern} (valid : Rainbow.Directions.Valid p)
+  (many : (Rainbow.Directions.pool c S F p.h p.r).Nonempty)
+  (connect :
+    p.double = true →
+      Rainbow.Directions.Turn c (Rainbow.Directions.pool c S F p.h p.r) (Rainbow.Directions.pool c S F p.h (p.r - 1))
+        F) :
+  ∃ (T : Finset V) (P : Finset C), Rainbow.Directions.Copy c S p T P ∧ Disjoint P F
+Rainbow.Directions.slow {p : Rainbow.Directions.Pattern} (valid : Rainbow.Directions.Valid p) (L : ℕ → ℝ)
+  (high : Filter.Tendsto L Filter.atTop Filter.atTop) (small : ∀ᶠ (k : ℕ) in Filter.atTop, L k ≤ Real.log ↑k) :
+  ∀ᶠ (k : ℕ) in Filter.atTop,
+    let a := Rainbow.Packing.exponent p.double p.r;
+    let g := Rainbow.Directions.start p 1 k 0 (Rainbow.Directions.budgetOf L k);
+    IsLeast {N : ℕ | Rainbow.Directions.Tail p 1 k 0 (Rainbow.Directions.budgetOf L k) N} g ∧
+      ↑k ^ (a + 1) < ↑(Rainbow.Directions.unit p) * L k * ↑g ^ a ∧
+        L k * ↑g ^ a ≤ 2 * ↑(Rainbow.Directions.multiplier p) ^ a * ↑k ^ (a + 1)
+Rainbow.Directions.logs {p : Rainbow.Directions.Pattern} (valid : Rainbow.Directions.Valid p) :
+  ∀ᶠ (k : ℕ) in Filter.atTop,
+    let a := Rainbow.Packing.exponent p.double p.r;
+    let g := Rainbow.Directions.start p 1 k 0 (Rainbow.Directions.budgetOf (fun (i : ℕ) => Real.log ↑i) k);
+    ↑k ^ (a + 1) < ↑(Rainbow.Directions.unit p) * Real.log ↑k * ↑g ^ a ∧
+      Real.log ↑k * ↑g ^ a ≤ 2 * ↑(Rainbow.Directions.multiplier p) ^ a * ↑k ^ (a + 1)
+Rainbow.Directions.iterated {p : Rainbow.Directions.Pattern} (valid : Rainbow.Directions.Valid p) :
+  ∀ᶠ (k : ℕ) in Filter.atTop,
+    let a := Rainbow.Packing.exponent p.double p.r;
+    let g := Rainbow.Directions.start p 1 k 0 (Rainbow.Directions.budgetOf (fun (i : ℕ) => Real.log (Real.log ↑i)) k);
+    ↑k ^ (a + 1) < ↑(Rainbow.Directions.unit p) * Real.log (Real.log ↑k) * ↑g ^ a ∧
+      Real.log (Real.log ↑k) * ↑g ^ a ≤ 2 * ↑(Rainbow.Directions.multiplier p) ^ a * ↑k ^ (a + 1)
+Rainbow.Directions.compare {a b C : ℕ} (h : ∀ᶠ (k : ℕ) in Filter.atTop, k ^ a ≤ C * k ^ b) : a ≤ b
+Rainbow.Directions.compareOrder {a b u v : ℕ} {g : ℕ → ℕ} (x : Rainbow.Directions.Order g b a)
+  (y : Rainbow.Directions.Order g u v) : b * v ≤ u * a
+Rainbow.Directions.fixed {p : Rainbow.Directions.Pattern} {m : ℕ} (valid : Rainbow.Directions.Valid p) (mp : 1 ≤ m) :
+  Rainbow.Directions.Order (Rainbow.Directions.threshold p m) (Rainbow.Directions.power p m + 1)
+    (Rainbow.Directions.power p m)
+Rainbow.Directions.numerator {p : Rainbow.Directions.Pattern} {m u v : ℕ} (valid : Rainbow.Directions.Valid p)
+  (mp : 1 ≤ m) (cop : u.Coprime v) (h : Rainbow.Directions.Order (Rainbow.Directions.threshold p m) (v + u) v) :
+  u = 1 ∧ v = Rainbow.Directions.power p m
+Rainbow.Directions.excluded {p : Rainbow.Directions.Pattern} {m : ℕ} (valid : Rainbow.Directions.Valid p) (mp : 1 ≤ m) :
+  ¬Rainbow.Directions.Order (Rainbow.Directions.threshold p m) 13 11
+Rainbow.Directions.runColours {n k r : ℕ} {c : Fin n → Fin n → Fin k} {S T : Finset (Fin n)} {P : Finset (Fin k)}
+  {v w : Fin n} (g : Rainbow.Long.Run c S r v w T P) : P.card = 3 * r
+Rainbow.Directions.existsStart {k m : ℕ} {p : Rainbow.Directions.Pattern} (valid : Rainbow.Directions.Valid p)
+  (mp : 1 ≤ m) (hk : 1 ≤ k) : IsLeast {b : ℕ | Rainbow.Directions.Works p m k b} (Rainbow.Directions.threshold p m k)
+Rainbow.Directions.seedCost (d : ℕ) : Rainbow.Directions.cost (Rainbow.Directions.Shape.seed d) = 6 * d + 2
+Rainbow.Directions.sumCost (p t : Rainbow.Directions.Shape) :
+  Rainbow.Directions.cost (p.add t) = Rainbow.Directions.cost p + Rainbow.Directions.cost t + 2
+Rainbow.Directions.seedDepth (d : ℕ) : Rainbow.Directions.depth (Rainbow.Directions.Shape.seed d) = d
+Rainbow.Directions.headDepth (p t : Rainbow.Directions.Shape) :
+  Rainbow.Directions.depth (p.add t) = Rainbow.Directions.depth p
+Rainbow.Directions.legalStep (p t : Rainbow.Directions.Shape) :
+  Rainbow.Directions.Legal (p.add t) =
+    (Rainbow.Directions.Legal p ∧ Rainbow.Directions.Legal t ∧ Rainbow.Directions.depth t < Rainbow.Directions.depth p)
+Rainbow.Directions.Tree.trunk.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S T : Finset V}
+  {P : Finset C} {c : V → V → C} {v : V} {p : Rainbow.Directions.Shape} (g : Rainbow.Directions.Tree c S p v T P) :
+  v ∈ T ∧ T ⊆ S ∧ ∃ A ⊆ T, ∃ B ⊆ P, Rainbow.Packing.Twin c S (Rainbow.Directions.depth p) v A B
+Rainbow.Directions.Tree.size.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S T : Finset V}
+  {P : Finset C} {c : V → V → C} {v : V} {p : Rainbow.Directions.Shape} (g : Rainbow.Directions.Tree c S p v T P) :
+  T.card ≤ Rainbow.Directions.cost p ∧ P.card ≤ Rainbow.Directions.cost p
+Rainbow.Directions.Tree.lift.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S T Y : Finset V}
+  {P : Finset C} {c : V → V → C} {v : V} {p : Rainbow.Directions.Shape} (g : Rainbow.Directions.Tree c S p v T P)
+  (s : S ⊆ Y) : Rainbow.Directions.Tree c Y p v T P
+Rainbow.Directions.positive {p : Rainbow.Directions.Shape} (g : Rainbow.Directions.Legal p) :
+  1 ≤ Rainbow.Directions.depth p
+Rainbow.Directions.truncateTower.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S : Finset V}
+  {F : Finset C} {c : V → V → C} {v : V} {h d i : ℕ} (le : i ≤ d) (g : Rainbow.Directions.Tower c S F h d v) :
+  Rainbow.Directions.Tower c S F h i v
+Rainbow.Directions.grow.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S U : Finset V}
+  {F G : Finset C} {c : V → V → C} {v : V} {h : ℕ} {p : Rainbow.Directions.Shape} (legal : Rainbow.Directions.Legal p)
+  (root : Rainbow.Directions.Tower c S F h (Rainbow.Directions.depth p) v)
+  (room : U.card + Rainbow.Directions.cost p ≤ h) (ink : G.card + Rainbow.Directions.cost p ≤ h) (out : v ∉ U) :
+  ∃ (T : Finset V) (P : Finset C), Rainbow.Directions.Tree c S p v T P ∧ Disjoint T U ∧ Disjoint P (F ∪ G)
+Rainbow.Directions.frontier.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S H Y : Finset V}
+  {F : Finset C} {c : V → V → C} {t a : ℕ} (sym : ∀ (x y : V), c x y = c y x) (hs : H ⊆ S) (ys : Y ⊆ S) (tp : 0 < t)
+  (apart : 3 * t ≤ a) (large : 3 * t ≤ H.card) (wide : 3 * a ≤ Y.card) (dark : Rainbow.mass c S F < t * t)
+  (pair : ∀ (i : C), Rainbow.mass c S (insert i F) ≤ 2 * (t * a)) : Rainbow.Directions.Turn c H Y F
+Rainbow.Directions.fees (r h : ℕ) :
+  1 ≤ Rainbow.Directions.initial r h ∧
+    Rainbow.Directions.initial r h ≤ Rainbow.Directions.price r h ∧
+      Rainbow.Directions.price r h ≤ Rainbow.Directions.fee r h
+Rainbow.Directions.turnSupply {r h k n L R d : ℕ} {e : Fin k → ℕ} {c : Fin n → Fin n → Fin k} {S : Finset (Fin n)}
+  {F : Finset (Fin k)} (mt : Rainbow.Matches e c) (st : Rainbow.Packing.Stock (r + h) d L R n e) (pl : 1 ≤ L)
+  (pr : 3 ≤ R) (deep : 3 * Rainbow.Packing.widthAt L R d < (Rainbow.Directions.pool c S F h d).card)
+  (light : 3 * Rainbow.Long.amount L R d 1 < (Rainbow.Directions.pool c S F h (d - 1)).card) (few : F.card < L)
+  (small : 2 * F.card * R ^ 2 < L) :
+  Rainbow.Directions.Turn c (Rainbow.Directions.pool c S F h d) (Rainbow.Directions.pool c S F h (d - 1)) F
+Rainbow.Directions.shared {r h k n x : ℕ} (xp : 1 ≤ x) (large : Rainbow.Directions.initial r h * x ^ (2 * r + 1) ≤ k)
+  (lo : 20 * k ≤ n) (hi : n ≤ Rainbow.Packing.space r * k * x) :
+  ∃ (e : Fin k → ℕ),
+    ∑ i : Fin k, e i = n.choose 2 ∧
+      (∃ (c : Fin n → Fin n → Fin k), Rainbow.Matches e c) ∧ Rainbow.Directions.Shared r h n x e

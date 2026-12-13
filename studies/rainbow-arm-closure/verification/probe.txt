@@ -1,0 +1,7 @@
+Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
+Rainbow.stable (x : Nat) : Rainbow.pin x = x
+'Rainbow.stable' depends on axioms: [Classical.choice]
+PASS transitive axiom audit for 3 declarations, union [Classical.choice]
+Rainbow  3 declarations
+3 entries, 0 identical repeats
+PASS kernel replay, 1 modules, 3 declarations, 2 theorem declarations

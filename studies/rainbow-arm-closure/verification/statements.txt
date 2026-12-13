@@ -1,0 +1,587 @@
+Rainbow.ArmClosure.ofDeny.{u_1} {W : Type u_1} {X : Finset W} {H : W → W → Prop} {d : ℕ} {C : ℝ} (pos : 0 ≤ C)
+  (avoid : ∀ (k : ℕ), 1 ≤ k → ∀ (n : ℕ), C * ↑k ^ Rainbow.Substitution.power d ≤ ↑n → Rainbow.ArmClosure.Deny X H n k) :
+  Rainbow.ArmClosure.Upper X H d (C + 1)
+'Rainbow.ArmClosure.ofDeny' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.oddUpper.{u_1} {W : Type u_1} {X : Finset W} {H : W → W → Prop} {r : ℕ} (hr : 2 ≤ r)
+  (sym : ∀ (a b : W), H a b → H b a) (loop : ∀ (a : W), ¬H a a)
+  (obs : Rainbow.ArmClosure.Obstruction X H (r - 2) False) : Rainbow.ArmClosure.Upper X H (2 * r + 1) (16 * ↑r + 11)
+'Rainbow.ArmClosure.oddUpper' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.evenUpper.{u_1} {W : Type u_1} {X : Finset W} {H : W → W → Prop} {r : ℕ} (hr : 1 ≤ r)
+  (sym : ∀ (a b : W), H a b → H b a) (loop : ∀ (a : W), ¬H a a)
+  (obs : Rainbow.ArmClosure.Obstruction X H (r - 1) True) : Rainbow.ArmClosure.Upper X H (2 * r + 2) (16 * ↑r + 19)
+'Rainbow.ArmClosure.evenUpper' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.jointGuard {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r i j a : ℕ} (hr : 2 ≤ r)
+  (s : ∀ (i j : ℕ), G i j → G j i) (hi : i < P.q) (hj : j < P.q) (e : G i j) (b : P.Twin 1 i) (ha : a < P.m)
+  (pa : P.parent a = i) (la : r ≤ P.len a) (t : Rainbow.ArmClosure.Active P r j) :
+  Rainbow.ArmClosure.Guard P.vertices (P.Edge G) (r - 2) (Rainbow.Spectrum.Profile.base i) (a, 2)
+'Rainbow.ArmClosure.jointGuard' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.adjacent {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r : ℕ} (hr : 2 ≤ r)
+  (s : ∀ (i j : ℕ), G i j → G j i) (l : ∀ (i : ℕ), ¬G i i) (h : Rainbow.ArmClosure.Link P G r) :
+  Rainbow.ArmClosure.Obstruction P.vertices (P.Edge G) (r - 2) False
+'Rainbow.ArmClosure.adjacent' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.upperOdd {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r : ℕ} (hr : 2 ≤ r)
+  (s : ∀ (i j : ℕ), G i j → G j i) (l : ∀ (i : ℕ), ¬G i i) (h : Rainbow.ArmClosure.Trigger P G r) :
+  Rainbow.ArmClosure.Upper P.vertices (P.Edge G) (2 * r + 1) (16 * ↑r + 11)
+'Rainbow.ArmClosure.upperOdd' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.marked (n t r : ℕ) :
+  Rainbow.Crossing.Marked (Rainbow.ArmClosure.cycle n t r) (Rainbow.Crossing.terminals n t)
+'Rainbow.ArmClosure.marked' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.cap {r : ℕ} (n t : ℕ) (hr : 2 ≤ r) : (Rainbow.ArmClosure.cycle n t r).Bounded r
+'Rainbow.ArmClosure.cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.live {n t r i : ℕ} (hr : 2 ≤ r) (hi : i ∈ Rainbow.Crossing.terminals n t) :
+  Rainbow.ArmClosure.Active (Rainbow.ArmClosure.cycle n t r) r i
+'Rainbow.ArmClosure.live' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.cycleLaw {n r : ℕ} (hn : 5 ≤ n) (hr : 2 ≤ r) (t : ℕ) :
+  Rainbow.Graph.Connected ((Rainbow.ArmClosure.cycle n t r).Edge (Rainbow.Crossing.arc (n + t)))
+      (Rainbow.ArmClosure.cycle n t r).vertices ∧
+    Rainbow.Spectrum.Two (Rainbow.ArmClosure.cycle n t r).vertices
+        ((Rainbow.ArmClosure.cycle n t r).Edge (Rainbow.Crossing.arc (n + t))) ∧
+      Rainbow.Substitution.Exact (Rainbow.ArmClosure.cycle n t r).vertices
+        ((Rainbow.ArmClosure.cycle n t r).Edge (Rainbow.Crossing.arc (n + t))) (if t = 0 then 2 * r + 1 else 2 * r + 2)
+'Rainbow.ArmClosure.cycleLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.closedCycle {n r : ℕ} (hn : 5 ≤ n) (hr : 2 ≤ r) :
+  Rainbow.ArmClosure.LinearAll (Rainbow.ArmClosure.cycle n 1 r) (Rainbow.ArmClosure.chord n)
+'Rainbow.ArmClosure.closedCycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.predictions :
+  Rainbow.ArmClosure.PathRate 2 4 1 9 ∧
+    (∀ (q : ℕ), 3 ≤ q → Rainbow.ArmClosure.PathRate q 4 1 10) ∧
+      Rainbow.ArmClosure.PathRate 5 3 1 8 ∧
+        Rainbow.Substitution.Exact (Rainbow.ArmClosure.cycle 5 1 4).vertices
+            ((Rainbow.ArmClosure.cycle 5 1 4).Edge (Rainbow.Crossing.arc 6)) 10 ∧
+          Rainbow.ArmClosure.LinearAll (Rainbow.ArmClosure.cycle 5 1 4) (Rainbow.ArmClosure.chord 5)
+'Rainbow.ArmClosure.predictions' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.Inside.restrict.{u_1, u_2, u_3, u_4} {W : Type u_1} {Z : Type u_2} {X : Finset W} {H : W → W → Prop}
+  {U : Finset Z} {J : Z → Z → Prop} {V : Type u_3} {C : Type u_4} {c : V → V → C}
+  (h : Rainbow.ArmClosure.Inside X H U J) (g : Rainbow.Graph.Copy c U J) : Rainbow.Graph.Copy c X H
+'Rainbow.ArmClosure.Inside.restrict' depends on axioms: [propext, Quot.sound]
+
+Rainbow.ArmClosure.Forced.subgraph.{u_1, u_2} {W : Type u_1} {Z : Type u_2} {X : Finset W} {H : W → W → Prop}
+  {U : Finset Z} {J : Z → Z → Prop} {d : ℕ} (h : Rainbow.ArmClosure.Inside X H U J)
+  (g : Rainbow.ArmClosure.Forced U J d) : Rainbow.ArmClosure.Forced X H d
+'Rainbow.ArmClosure.Forced.subgraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.Forced.lower.{u_1} {W : Type u_1} {X : Finset W} {H : W → W → Prop} {d : ℕ}
+  (g : Rainbow.ArmClosure.Forced X H d) :
+  ∃ (M : ℕ),
+    0 < M ∧
+      ∀ᶠ (k : ℕ) in Filter.atTop,
+        ∀ (N : ℕ), Rainbow.Graph.Universal X H k N → ↑k ^ Rainbow.Substitution.power d / ↑M < ↑N
+'Rainbow.ArmClosure.Forced.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.finish.{u_1} {W : Type u_1} {X : Finset W} {H : W → W → Prop} {d : ℕ} {C : ℝ} (cp : 0 < C)
+  (up : Rainbow.ArmClosure.Upper X H d C) (low : Rainbow.ArmClosure.Forced X H d) : Rainbow.Substitution.Exact X H d
+'Rainbow.ArmClosure.finish' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.Network.sub {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r : ℕ} {D : Finset ℕ}
+  (a : Rainbow.ArmClosure.Network P G D r) : D ⊆ Finset.range P.q
+'Rainbow.ArmClosure.Network.sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.forceOdd {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r : ℕ} {D : Finset ℕ} (hr : 2 ≤ r)
+  (s : ∀ (i j : ℕ), G i j → G j i) (l : ∀ (i : ℕ), ¬G i i) (net : Rainbow.ArmClosure.Network P G D r)
+  (few : Rainbow.Spectrum.FewEdges D G) : Rainbow.ArmClosure.Forced P.vertices (P.Edge G) (2 * r + 1)
+'Rainbow.ArmClosure.forceOdd' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.forceEven {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r : ℕ} {D : Finset ℕ} (hr : 1 ≤ r)
+  (s : ∀ (i j : ℕ), G i j → G j i) (l : ∀ (i : ℕ), ¬G i i) (net : Rainbow.ArmClosure.Network P G D r)
+  (tr : Rainbow.Spectrum.Forest D G) : Rainbow.ArmClosure.Forced P.vertices (P.Edge G) (2 * r + 2)
+'Rainbow.ArmClosure.forceEven' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.above.{u_1} {W : Type u_1} {X : Finset W} {H : W → W → Prop} {d : ℕ} {α C : ℝ}
+  (rate : Rainbow.Substitution.HasPower X H α) (up : Rainbow.ArmClosure.Upper X H d C) :
+  α ≤ Rainbow.Substitution.power d
+'Rainbow.ArmClosure.above' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.below.{u_1} {W : Type u_1} {X : Finset W} {H : W → W → Prop} {d : ℕ} {α : ℝ}
+  (rate : Rainbow.Substitution.HasPower X H α) (force : Rainbow.ArmClosure.Forced X H d) :
+  Rainbow.Substitution.power d ≤ α
+'Rainbow.ArmClosure.below' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.Cut.bound.{u_1} {W : Type u_1} {X : Finset W} {H : W → W → Prop} {d : ℕ}
+  (sym : ∀ (i j : W), H i j → H j i) (loop : ∀ (i : W), ¬H i i) (test : Rainbow.ArmClosure.Cut X H d) :
+  ∃ (C : ℝ), Rainbow.ArmClosure.Upper X H d C
+'Rainbow.ArmClosure.Cut.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.Cover.forced.{u_1} {W : Type u_1} {X : Finset W} {H : W → W → Prop} {d : ℕ}
+  (test : Rainbow.ArmClosure.Cover X H d) : Rainbow.ArmClosure.Forced X H d
+'Rainbow.ArmClosure.Cover.forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.interval.{u_1} {W : Type u_1} {X : Finset W} {H : W → W → Prop} {d : ℕ} {α : ℝ}
+  (sym : ∀ (i j : W), H i j → H j i) (loop : ∀ (i : W), ¬H i i) (rate : Rainbow.Substitution.HasPower X H α)
+  (lo : Rainbow.Substitution.power (d + 1) < α) (hi : α < Rainbow.Substitution.power d) :
+  ¬Rainbow.ArmClosure.Cut X H (d + 1) ∧ ¬Rainbow.ArmClosure.Cover X H d
+'Rainbow.ArmClosure.interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.sandwich.{u_1} {W : Type u_1} {X : Finset W} {H : W → W → Prop} {d : ℕ}
+  (sym : ∀ (i j : W), H i j → H j i) (loop : ∀ (i : W), ¬H i i) (high : Rainbow.ArmClosure.Cut X H d)
+  (low : Rainbow.ArmClosure.Cover X H d) : Rainbow.Substitution.Exact X H d
+'Rainbow.ArmClosure.sandwich' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.bracket {a b : ℕ} (ha : 1 < a) (ab : a ≤ b) (cop : a.Coprime b) :
+  Rainbow.Substitution.power (b / a + 1) < 1 + ↑a / ↑b ∧ 1 + ↑a / ↑b < Rainbow.Substitution.power (b / a)
+'Rainbow.ArmClosure.bracket' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.necessary.{u_1} {W : Type u_1} {X : Finset W} {H : W → W → Prop} {a b : ℕ}
+  (sym : ∀ (i j : W), H i j → H j i) (loop : ∀ (i : W), ¬H i i) (ha : 1 < a) (ab : a ≤ b) (cop : a.Coprime b)
+  (rate : Rainbow.Substitution.HasPower X H (1 + ↑a / ↑b)) :
+  ¬Rainbow.ArmClosure.Cut X H (b / a + 1) ∧ ¬Rainbow.ArmClosure.Cover X H (b / a)
+'Rainbow.ArmClosure.necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.netBase {r : ℕ} (P : Rainbow.Spectrum.Profile) (G : ℕ → ℕ → Prop) (short : P.Bounded r) :
+  Rainbow.ArmClosure.Network P G (Finset.range P.q) r
+'Rainbow.ArmClosure.netBase' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.baseConnected {G : ℕ → ℕ → Prop} {q : ℕ} (b : Rainbow.Stem.Tree q G) (ne : 1 ≤ q) :
+  Rainbow.Graph.Connected G (Finset.range q)
+'Rainbow.ArmClosure.baseConnected' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.spread {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r i : ℕ} (hr : 1 ≤ r)
+  (b : Rainbow.Stem.Tree P.q G) (full : P.Full 1) (cap : P.Bounded r) (left : Rainbow.ArmClosure.LongAt P r 0)
+  (hi : i < P.q) (pos : 0 < i) (away : ¬G i 0) (right : Rainbow.ArmClosure.LongAt P r i) :
+  Rainbow.Substitution.Exact P.vertices (P.Edge G) (2 * r + 2)
+'Rainbow.ArmClosure.spread' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.tailLower {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r t : ℕ} (hr : 2 ≤ r)
+  (d : Rainbow.Stem.Handle P.q G t)
+  (cap : ∀ a < P.m, P.len a ≤ Rainbow.Substitution.height (Finset.range t) r (P.parent a)) :
+  Rainbow.ArmClosure.Forced P.vertices (P.Edge G) (2 * r + 1)
+'Rainbow.ArmClosure.tailLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.Input.left {P : Rainbow.Spectrum.Profile} {r : ℕ} (h : Rainbow.ArmClosure.Input P r) :
+  Rainbow.ArmClosure.LongAt P r 0
+'Rainbow.ArmClosure.Input.left' does not depend on any axioms
+
+Rainbow.ArmClosure.near {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r : ℕ} (hr : 2 ≤ r)
+  (d : Rainbow.Stem.Handle P.q G 2) (h : Rainbow.ArmClosure.Input P r) (no : ¬Rainbow.ArmClosure.Far P r) :
+  Rainbow.Substitution.Exact P.vertices (P.Edge G) (2 * r + 1)
+'Rainbow.ArmClosure.near' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.far {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r : ℕ} (hr : 2 ≤ r)
+  (d : Rainbow.Stem.Handle P.q G 2) (h : Rainbow.ArmClosure.Input P r) (yes : Rainbow.ArmClosure.Far P r) :
+  Rainbow.Substitution.Exact P.vertices (P.Edge G) (2 * r + 2)
+'Rainbow.ArmClosure.far' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.handleLaw {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r : ℕ} (hr : 2 ≤ r)
+  (d : Rainbow.Stem.Handle P.q G 2) (h : Rainbow.ArmClosure.Input P r) :
+  Rainbow.Graph.Connected (P.Edge G) P.vertices ∧
+    Rainbow.Spectrum.Two P.vertices (P.Edge G) ∧
+      Rainbow.Substitution.Exact P.vertices (P.Edge G) (Rainbow.ArmClosure.index r (Rainbow.ArmClosure.Far P r))
+'Rainbow.ArmClosure.handleLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.prune {G : ℕ → ℕ → Prop} {x : ℕ} {T : Finset ℕ} (s : ∀ (i j : ℕ), G i j → G j i)
+  (tr : Rainbow.Graph.Connected G T) (remain : (T.erase x).Nonempty) (light : ¬Rainbow.ArmClosure.ForkAt G T x) :
+  Rainbow.Graph.Connected G (T.erase x)
+'Rainbow.ArmClosure.prune' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.hull {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r i : ℕ} {T : Finset ℕ}
+  (s : ∀ (i j : ℕ), G i j → G j i) (tr : Rainbow.Graph.Connected G T) (one : ∀ v ∈ T, P.Twin 1 v) (hi : i ∈ T)
+  (long : Rainbow.ArmClosure.LongAt P r i) :
+  ∃ E ⊆ T,
+    Rainbow.Graph.Connected G E ∧ Rainbow.ArmClosure.Ends P G r E ∧ ∀ v ∈ T, Rainbow.ArmClosure.LongAt P r v → v ∈ E
+'Rainbow.ArmClosure.hull' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.twoOfApart {G : ℕ → ℕ → Prop} {i j : ℕ} {E : Finset ℕ} (tr : Rainbow.Graph.Connected G E)
+  (hi : i ∈ E) (hj : j ∈ E) (ne : i ≠ j) (away : ¬G i j) : ¬Rainbow.Spectrum.FewEdges E G
+'Rainbow.ArmClosure.twoOfApart' depends on axioms: [propext, Quot.sound]
+
+Rainbow.ArmClosure.apart {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r i j : ℕ} {T D : Finset ℕ} (hr : 1 ≤ r)
+  (s : ∀ (i j : ℕ), G i j → G j i) (l : ∀ (i : ℕ), ¬G i i) (net : Rainbow.ArmClosure.Network P G D r)
+  (tree : Rainbow.Spectrum.Forest D G) (sub : T ⊆ D) (tr : Rainbow.Graph.Connected G T) (one : ∀ v ∈ T, P.Twin 1 v)
+  (hi : i ∈ T) (hj : j ∈ T) (ne : i ≠ j) (away : ¬G i j) (left : Rainbow.ArmClosure.LongAt P r i)
+  (right : Rainbow.ArmClosure.LongAt P r j) : Rainbow.Substitution.Exact P.vertices (P.Edge G) (2 * r + 2)
+'Rainbow.ArmClosure.apart' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.concentration {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r : ℕ} {T D : Finset ℕ} {a b : ℕ}
+  (hr : 1 ≤ r) (s : ∀ (i j : ℕ), G i j → G j i) (l : ∀ (i : ℕ), ¬G i i) (net : Rainbow.ArmClosure.Network P G D r)
+  (tree : Rainbow.Spectrum.Forest D G) (sub : T ⊆ D) (tr : Rainbow.Graph.Connected G T) (one : ∀ v ∈ T, P.Twin 1 v)
+  (ap : 1 < a) (bp : 0 < b) (cop : a.Coprime b)
+  (rate : Rainbow.Substitution.HasPower P.vertices (P.Edge G) (1 + ↑a / ↑b)) (i : ℕ) :
+  i ∈ T → ∀ j ∈ T, Rainbow.ArmClosure.LongAt P r i → Rainbow.ArmClosure.LongAt P r j → i = j ∨ G i j
+'Rainbow.ArmClosure.concentration' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.oddLaw {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r : ℕ} {D : Finset ℕ} (hr : 2 ≤ r)
+  (s : ∀ (i j : ℕ), G i j → G j i) (l : ∀ (i : ℕ), ¬G i i) (net : Rainbow.ArmClosure.Network P G D r)
+  (few : Rainbow.Spectrum.FewEdges D G) (hit : Rainbow.ArmClosure.Trigger P G r) :
+  Rainbow.Substitution.Exact P.vertices (P.Edge G) (2 * r + 1)
+'Rainbow.ArmClosure.oddLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.evenLaw {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r : ℕ} {D : Finset ℕ} (hr : 1 ≤ r)
+  (s : ∀ (i j : ℕ), G i j → G j i) (l : ∀ (i : ℕ), ¬G i i) (net : Rainbow.ArmClosure.Network P G D r)
+  (tree : Rainbow.Spectrum.Forest D G) (hit : Rainbow.ArmClosure.Obstruction P.vertices (P.Edge G) (r - 1) True) :
+  Rainbow.Substitution.Exact P.vertices (P.Edge G) (2 * r + 2)
+'Rainbow.ArmClosure.evenLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.backbone {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r : ℕ} {D E : Finset ℕ} (hr : 1 ≤ r)
+  (s : ∀ (i j : ℕ), G i j → G j i) (l : ∀ (i : ℕ), ¬G i i) (net : Rainbow.ArmClosure.Network P G D r)
+  (tree : Rainbow.Spectrum.Forest D G) (sub : E ⊆ D) (ends : Rainbow.ArmClosure.Ends P G r E)
+  (many : ¬Rainbow.Spectrum.FewEdges E G) : Rainbow.Substitution.Exact P.vertices (P.Edge G) (2 * r + 2)
+'Rainbow.ArmClosure.backbone' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.fewLong {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r i : ℕ} {D : Finset ℕ}
+  (l : ∀ (i : ℕ), ¬G i i) (ends : Rainbow.ArmClosure.Ends P G r D) (few : Rainbow.Spectrum.FewEdges D G) (hi : i ∈ D) :
+  Rainbow.ArmClosure.Active P r i
+'Rainbow.ArmClosure.fewLong' depends on axioms: [propext, Quot.sound]
+
+Rainbow.ArmClosure.meeting {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r : ℕ} {D : Finset ℕ}
+  (l : ∀ (i : ℕ), ¬G i i) (sub : D ⊆ Finset.range P.q) (ends : Rainbow.ArmClosure.Ends P G r D)
+  (few : Rainbow.Spectrum.FewEdges D G) (edge : ¬Rainbow.Substitution.Silent D G) : Rainbow.ArmClosure.Link P G r
+'Rainbow.ArmClosure.meeting' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.loopLaw {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r : ℕ} {D : Finset ℕ} (_hr : 1 ≤ r)
+  (l : ∀ (i : ℕ), ¬G i i) (net : Rainbow.ArmClosure.Network P G D r) (hubs : ∀ i ∈ D, P.Twin 1 i)
+  (bad : ¬Rainbow.Spectrum.Forest D G) : Rainbow.ArmClosure.LinearAll P G
+'Rainbow.ArmClosure.loopLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.classify {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r : ℕ} {D : Finset ℕ} (hr : 2 ≤ r)
+  (s : ∀ (i j : ℕ), G i j → G j i) (l : ∀ (i : ℕ), ¬G i i) (net : Rainbow.ArmClosure.Network P G D r)
+  (ready : Rainbow.ArmClosure.Ready P G D r) :
+  (¬Rainbow.Spectrum.Forest D G → Rainbow.ArmClosure.LinearAll P G) ∧
+    (Rainbow.Spectrum.FewEdges D G → Rainbow.Substitution.Exact P.vertices (P.Edge G) (2 * r + 1)) ∧
+      (Rainbow.Spectrum.Forest D G →
+        ¬Rainbow.Spectrum.FewEdges D G → Rainbow.Substitution.Exact P.vertices (P.Edge G) (2 * r + 2))
+'Rainbow.ArmClosure.classify' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.units {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r : ℕ} {D : Finset ℕ} (hr : 2 ≤ r)
+  (s : ∀ (i j : ℕ), G i j → G j i) (l : ∀ (i : ℕ), ¬G i i) (net : Rainbow.ArmClosure.Network P G D r)
+  (ready : Rainbow.ArmClosure.Ready P G D r) : Rainbow.Crossing.Units P.vertices (P.Edge G) r
+'Rainbow.ArmClosure.units' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.numerator {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r a b : ℕ} {D : Finset ℕ} (hr : 2 ≤ r)
+  (s : ∀ (i j : ℕ), G i j → G j i) (l : ∀ (i : ℕ), ¬G i i) (net : Rainbow.ArmClosure.Network P G D r)
+  (ready : Rainbow.ArmClosure.Ready P G D r) (ap : 0 < a) (bp : 0 < b) (cop : a.Coprime b)
+  (g : Rainbow.Substitution.HasPower P.vertices (P.Edge G) (1 + ↑a / ↑b)) : a = 1 ∧ (b = 2 * r + 1 ∨ b = 2 * r + 2)
+'Rainbow.ArmClosure.numerator' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.outer.{u_2} {V : Type u_2} {s t : ℕ} {Y : Finset V} {a : V → ℕ} {x y : V}
+  (card : ∀ z ≤ t, s ≤ z → (Rainbow.Cascade.front Y a z).card = z) (hx : x ∈ Y) (hy : y ∈ Y) (lo : s ≤ a x)
+  (hi : a x < t) (eq : a x = a y) : x = y
+'Rainbow.ArmClosure.outer' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.visible.{u_1, u_2, u_3} {W : Type u_1} {V : Type u_2} {C : Type u_3} {X : Finset W}
+  {G : W → W → Prop} {r d s : ℕ} {w : ℕ → ℕ} {j : C} {Y : Finset V} {a : V → ℕ} {c : V → V → C} {q p : V → C}
+  {square : Prop} [Fintype V] (loop : ∀ (u : W), ¬G u u) (sym : ∀ (x y : V), c x y = c y x)
+  (bands : Rainbow.Cascade.Bands c Finset.univ Y w (w (r + 2)) a j q p) (mono : Monotone w)
+  (bound : ∀ y ∈ Y, a y < w (r + 2 + d))
+  (card : ∀ z ≤ w (r + 2 + d), z ≤ s ∨ w (r + 2) ≤ z → (Rainbow.Cascade.front Y a z).card = z)
+  (star : ∀ u ∈ Y, ∀ v ∈ Y, a u < a v → a u < s ∨ w (r + 2) ≤ a v → c u v = if a v < w (r + 2) then j else q v)
+  (full : square → s = w (r + 2)) (copy : Rainbow.Graph.Copy c X G) :
+  Nonempty (Rainbow.ArmClosure.Scene X G r d square C)
+'Rainbow.ArmClosure.visible' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.oddDeny.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} {r n k : ℕ} (hr : 2 ≤ r)
+  (sym : ∀ (a b : W), G a b → G b a) (loop : ∀ (a : W), ¬G a a) (obs : Rainbow.ArmClosure.Obstruction X G (r - 2) False)
+  (hk : 1 ≤ k) (hn : (16 * ↑r + 10) * ↑k ^ Rainbow.Cascade.power r ≤ ↑n) : Rainbow.ArmClosure.Deny X G n k
+'Rainbow.ArmClosure.oddDeny' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.evenDeny.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} {r n k : ℕ} (hr : 1 ≤ r)
+  (sym : ∀ (a b : W), G a b → G b a) (loop : ∀ (a : W), ¬G a a) (obs : Rainbow.ArmClosure.Obstruction X G (r - 1) True)
+  (hk : 1 ≤ k) (hn : (16 * ↑r + 18) * ↑k ^ Rainbow.Spectrum.exponent r ≤ ↑n) : Rainbow.ArmClosure.Deny X G n k
+'Rainbow.ArmClosure.evenDeny' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.leftArm {q r t i : ℕ} (z : ℕ) (hz : z ≤ 2 * r) :
+  Rainbow.ArmClosure.port q r t i z = (Rainbow.ArmClosure.path q r t).atArm (2 * i) (2 * r - z)
+'Rainbow.ArmClosure.leftArm' depends on axioms: [propext, Quot.sound]
+
+Rainbow.ArmClosure.atRoot (q r t i : ℕ) : Rainbow.ArmClosure.port q r t i (2 * r) = Rainbow.Spectrum.Profile.base i
+'Rainbow.ArmClosure.atRoot' depends on axioms: [propext, Quot.sound]
+
+Rainbow.ArmClosure.rightArm {q r t i : ℕ} (z : ℕ) (hz : 2 * r ≤ z) :
+  Rainbow.ArmClosure.port q r t i z = (Rainbow.ArmClosure.path q r t).atArm (2 * i + 1) (z - 2 * r)
+'Rainbow.ArmClosure.rightArm' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.portCoord (q r t i z : ℕ) :
+  Rainbow.ArmClosure.port q r t i z =
+    if z < 2 * r then (2 * i, 2 * r - z)
+    else if z = 2 * r then Rainbow.Spectrum.Profile.base i else (2 * i + 1, z - 2 * r)
+'Rainbow.ArmClosure.portCoord' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.intersections (q r t i j z w : ℕ) :
+  Rainbow.ArmClosure.port q r t i z = Rainbow.ArmClosure.port q r t j w ↔ i = j ∧ z = w
+'Rainbow.ArmClosure.intersections' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.lengths {q i : ℕ} (hi : i < q) (e : Rainbow.Substitution.EndPoint q i) (r t : ℕ) :
+  (Rainbow.ArmClosure.path q r t).len (2 * i) = r ∧ (Rainbow.ArmClosure.path q r t).len (2 * i + 1) = t
+'Rainbow.ArmClosure.lengths' depends on axioms: [propext, Quot.sound]
+
+Rainbow.ArmClosure.chainIn {q i : ℕ} (hi : i < q) (e : Rainbow.Substitution.EndPoint q i) (r t : ℕ) :
+  Rainbow.ArmClosure.port q r t i (2 * r) = Rainbow.Spectrum.Profile.base i ∧
+    (∀ z ≤ 2 * (r + t), Rainbow.ArmClosure.port q r t i z ∈ (Rainbow.ArmClosure.path q r t).vertices) ∧
+      Set.InjOn (Rainbow.ArmClosure.port q r t i) ↑(Finset.range (2 * (r + t) + 1)) ∧
+        ∀ (z w : ℕ),
+          Rainbow.ChainRate.loose (r + t) z w →
+            (Rainbow.ArmClosure.path q r t).Edge Rainbow.Spectrum.line (Rainbow.ArmClosure.port q r t i z)
+              (Rainbow.ArmClosure.port q r t i w)
+'Rainbow.ArmClosure.chainIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.armBack {q i : ℕ} (hi : i < q) (e : Rainbow.Substitution.EndPoint q i) (r t a z w : ℕ)
+  (which : a = 2 * i ∨ a = 2 * i + 1) (edge : Rainbow.ChainRate.loose ((Rainbow.ArmClosure.path q r t).len a) z w) :
+  ∃ (x : ℕ) (y : ℕ),
+    Rainbow.ChainRate.loose (r + t) x y ∧
+      (Rainbow.ArmClosure.path q r t).atArm a z = Rainbow.ArmClosure.port q r t i x ∧
+        (Rainbow.ArmClosure.path q r t).atArm a w = Rainbow.ArmClosure.port q r t i y
+'Rainbow.ArmClosure.armBack' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.chainRate {s : ℕ} (hs : 2 ≤ s) :
+  Rainbow.Substitution.Exact (Finset.range (2 * (2 * s + 1) + 1)) (Rainbow.ChainRate.loose (2 * s + 1)) (2 * s + 1)
+'Rainbow.ArmClosure.chainRate' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.double {s : ℕ} (hd : 2 ≤ s) :
+  Rainbow.Substitution.power (2 * (2 * s) + 1) = 2 / (3 - Rainbow.Substitution.power (2 * s + 1)) ∧
+    Rainbow.Substitution.power (2 * (2 * s) + 2) = (1 + Rainbow.Substitution.power (2 * s + 1)) / 2
+'Rainbow.ArmClosure.double' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.operation {q s : ℕ} (hs : 2 ≤ s) (hq : 3 ≤ q) :
+  Rainbow.Substitution.HasPower (Finset.range (2 * (2 * s + 1) + 1)) (Rainbow.ChainRate.loose (2 * s + 1))
+      (Rainbow.Substitution.power (2 * s + 1)) ∧
+    Rainbow.Substitution.HasPower (Rainbow.ArmClosure.path 2 (2 * s) 1).vertices
+        ((Rainbow.ArmClosure.path 2 (2 * s) 1).Edge Rainbow.Spectrum.line)
+        (2 / (3 - Rainbow.Substitution.power (2 * s + 1))) ∧
+      Rainbow.Substitution.HasPower (Rainbow.ArmClosure.path q (2 * s) 1).vertices
+          ((Rainbow.ArmClosure.path q (2 * s) 1).Edge Rainbow.Spectrum.line)
+          ((1 + Rainbow.Substitution.power (2 * s + 1)) / 2) ∧
+        Filter.Tendsto
+          (fun (k : ℕ) => ↑(Rainbow.ArmClosure.value q (2 * s) 1 k) / ↑(Rainbow.ArmClosure.value 2 (2 * s) 1 k))
+          Filter.atTop (nhds 0)
+'Rainbow.ArmClosure.operation' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.atSite {q i : ℕ} (_hi : i < q) (r t : ℕ) :
+  ((Rainbow.ArmClosure.path q r t).len (2 * i) = if Rainbow.Substitution.EndPoint q i then r else 1) ∧
+    (Rainbow.ArmClosure.path q r t).len (2 * i + 1) = if Rainbow.Substitution.EndPoint q i then t else 1
+'Rainbow.ArmClosure.atSite' depends on axioms: [propext, Quot.sound]
+
+Rainbow.ArmClosure.pathFull {r t : ℕ} (q : ℕ) (hr : 1 ≤ r) (ht : 1 ≤ t) : (Rainbow.ArmClosure.path q r t).Full 1
+'Rainbow.ArmClosure.pathFull' depends on axioms: [propext, Quot.sound]
+
+Rainbow.ArmClosure.singleMax {r t : ℕ} (q : ℕ) (hr : 2 ≤ r) (lt : t < r) (i : ℕ) :
+  ¬(Rainbow.ArmClosure.path q r t).Twin r i
+'Rainbow.ArmClosure.singleMax' depends on axioms: [propext, Quot.sound]
+
+Rainbow.ArmClosure.pathReady {q r t : ℕ} (hq : 2 ≤ q) (hr : 2 ≤ r) (ht : 1 ≤ t) :
+  Rainbow.ArmClosure.Ready (Rainbow.ArmClosure.path q r t) Rainbow.Spectrum.line (Finset.range q) r
+'Rainbow.ArmClosure.pathReady' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.pathLaw {q r t : ℕ} (hq : 2 ≤ q) (hr : 2 ≤ r) (ht : 1 ≤ t) (le : t ≤ r) :
+  Rainbow.Graph.Connected ((Rainbow.ArmClosure.path q r t).Edge Rainbow.Spectrum.line)
+      (Rainbow.ArmClosure.path q r t).vertices ∧
+    Rainbow.Spectrum.Two (Rainbow.ArmClosure.path q r t).vertices
+        ((Rainbow.ArmClosure.path q r t).Edge Rainbow.Spectrum.line) ∧
+      Rainbow.ArmClosure.PathRate q r t (if q = 2 then 2 * r + 1 else 2 * r + 2)
+'Rainbow.ArmClosure.pathLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.oneBridge {r t : ℕ} (hr : 2 ≤ r) (ht : 1 ≤ t) (le : t ≤ r) :
+  Rainbow.ArmClosure.PathRate 2 r t (2 * r + 1)
+'Rainbow.ArmClosure.oneBridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.several {q r t : ℕ} (hq : 3 ≤ q) (hr : 2 ≤ r) (ht : 1 ≤ t) (le : t ≤ r) :
+  Rainbow.ArmClosure.PathRate q r t (2 * r + 2)
+'Rainbow.ArmClosure.several' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.contrast {q r t : ℕ} (hq : 3 ≤ q) (hr : 2 ≤ r) (ht : 1 ≤ t) (lt : t < r) :
+  (∀ (i : ℕ), ¬(Rainbow.ArmClosure.path 2 r t).Twin r i) ∧
+    (∀ (i : ℕ), ¬(Rainbow.ArmClosure.path q r t).Twin r i) ∧
+      Rainbow.ArmClosure.PathRate 2 r t (2 * r + 1) ∧
+        Rainbow.ArmClosure.PathRate q r t (2 * r + 2) ∧
+          Filter.Tendsto (fun (k : ℕ) => ↑(Rainbow.ArmClosure.value q r t k) / ↑(Rainbow.ArmClosure.value 2 r t k))
+            Filter.atTop (nhds 0)
+'Rainbow.ArmClosure.contrast' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.Ray.hub.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} {u v : W} {n : ℕ}
+  (h : Rainbow.ArmClosure.Ray X G u v n) : Rainbow.PruneRank.Hub X G v
+'Rainbow.ArmClosure.Ray.hub' depends on axioms: [propext, Quot.sound]
+
+Rainbow.ArmClosure.Scene.split.{u_1, u_2} {W : Type u_1} {C : Type u_2} {X : Finset W} {G : W → W → Prop} {u v z : W}
+  {r d : ℕ} {square : Prop} (s : Rainbow.ArmClosure.Scene X G r d square C) (a : Rainbow.PruneRank.Hub X G v)
+  (b : Rainbow.PruneRank.Hub X G u) (f : Rainbow.PruneRank.Hub X G z) (ne : u ≠ z) (ab : G v u) (af : G v z) :
+  s.ink v u ≠ s.ink v z
+'Rainbow.ArmClosure.Scene.split' depends on axioms: [propext, Quot.sound]
+
+Rainbow.ArmClosure.climbBound.{u_1, u_2} {W : Type u_1} {C : Type u_2} {X : Finset W} {G : W → W → Prop} {u v : W}
+  {r d t n : ℕ} {square : Prop} (s : Rainbow.ArmClosure.Scene X G r d square C) (sym : ∀ (x y : W), G x y → G y x)
+  (h : Rainbow.ArmClosure.Ray X G u v n) (prev : Rainbow.PruneRank.Hub X G u) (edge : G v u) (old : s.a u ≤ s.a v)
+  (lo : r + 2 ≤ t) (room : r + 2 + d ≤ t + n) : s.a v < s.w t
+'Rainbow.ArmClosure.climbBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.forced.{u_1, u_2} {W : Type u_1} {C : Type u_2} {X : Finset W} {G : W → W → Prop} {u v : W} {r d : ℕ}
+  {square : Prop} (s : Rainbow.ArmClosure.Scene X G r d square C) (sym : ∀ (x y : W), G x y → G y x)
+  (g : Rainbow.ArmClosure.Guard X G d u v) (ok : square ∨ ∃ (z : W), Rainbow.PruneRank.Triangle X G u v z) :
+  s.ink u v = s.j
+'Rainbow.ArmClosure.forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.collision.{u_1, u_2} {W : Type u_1} {C : Type u_2} {X : Finset W} {G : W → W → Prop} {r d : ℕ}
+  {square : Prop} (sym : ∀ (x y : W), G x y → G y x) (bad : Rainbow.ArmClosure.Obstruction X G d square)
+  (scene : Rainbow.ArmClosure.Scene X G r d square C) : False
+'Rainbow.ArmClosure.collision' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.update.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} {p x : W} {m n : ℕ} :
+  Rainbow.ArmClosure.stage X G (m + 1) p x n ↔
+    Rainbow.ArmClosure.stage X G m p x n ∨
+      Rainbow.PruneRank.Hub X G x ∧
+        (n = 0 ∨
+          ∃ y ∈ X,
+            p ≠ y ∧
+              (G x y ∧ Rainbow.ArmClosure.stage X G m x y n ∨
+                0 < n ∧ (∃ (z : W), Rainbow.PruneRank.Triangle X G x y z) ∧ Rainbow.ArmClosure.stage X G m x y (n - 1)))
+'Rainbow.ArmClosure.update' depends on axioms: [propext, Quot.sound]
+
+Rainbow.ArmClosure.waitMore.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} {p x : W} {m n k : ℕ} (le : m ≤ k)
+  (h : Rainbow.ArmClosure.stage X G m p x n) : Rainbow.ArmClosure.stage X G k p x n
+'Rainbow.ArmClosure.waitMore' depends on axioms: [propext, Quot.sound]
+
+Rainbow.ArmClosure.sound.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} {p x : W} {m n : ℕ}
+  (h : Rainbow.ArmClosure.stage X G m p x n) : Rainbow.ArmClosure.Ray X G p x n
+'Rainbow.ArmClosure.sound' depends on axioms: [propext, Quot.sound]
+
+Rainbow.ArmClosure.table.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} {p x : W} {m n d : ℕ} :
+  (p, x, n) ∈ Rainbow.ArmClosure.states X G d m ↔ p ∈ X ∧ x ∈ X ∧ n ≤ d ∧ Rainbow.ArmClosure.stage X G m p x n
+'Rainbow.ArmClosure.table' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.stable.{u_1} {W : Type u_1} (X : Finset W) (G : W → W → Prop) (d : ℕ) :
+  ∃ m ≤ Rainbow.ArmClosure.steps X d, Rainbow.ArmClosure.states X G d (m + 1) ⊆ Rainbow.ArmClosure.states X G d m
+'Rainbow.ArmClosure.stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.finiteRay.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} {p x : W} {n d : ℕ} (hp : p ∈ X)
+  (nle : n ≤ d) : Rainbow.ArmClosure.Ray X G p x n ↔ Rainbow.ArmClosure.stage X G (Rainbow.ArmClosure.steps X d) p x n
+'Rainbow.ArmClosure.finiteRay' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.exactScan.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} {p x : W} {d : ℕ} :
+  Rainbow.ArmClosure.Guard X G d p x ↔ Rainbow.ArmClosure.Scanned X G d p x
+'Rainbow.ArmClosure.exactScan' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.jointHub {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {a j : ℕ} (ha : a < P.m) (lo : 1 ≤ j)
+  (hi : j < P.len a) : Rainbow.PruneRank.Hub P.vertices (P.Edge G) (P.atArm a (2 * j))
+'Rainbow.ArmClosure.jointHub' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.alongArm {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {a d j : ℕ} (ha : a < P.m) (lo : 1 ≤ j)
+  (hi : j + d < P.len a) : Rainbow.ArmClosure.Ray P.vertices (P.Edge G) (P.atArm a (2 * (j - 1))) (P.atArm a (2 * j)) d
+'Rainbow.ArmClosure.alongArm' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.outward {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {a i d : ℕ} (ha : a < P.m)
+  (pa : P.parent a = i) (hi : d + 1 < P.len a) :
+  Rainbow.ArmClosure.Ray P.vertices (P.Edge G) (Rainbow.Spectrum.Profile.base i) (a, 2) d
+'Rainbow.ArmClosure.outward' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.fromArm {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {i d : ℕ} (one : P.Twin 1 i)
+  (long : Rainbow.ArmClosure.LongAt P (d + 1) i) (v : ℕ) :
+  Rainbow.ArmClosure.Ray P.vertices (P.Edge G) (Rainbow.Spectrum.Profile.base v) (Rainbow.Spectrum.Profile.base i) d
+'Rainbow.ArmClosure.fromArm' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.other {G : ℕ → ℕ → Prop} {i : ℕ} {E : Finset ℕ} (h : Rainbow.ArmClosure.ForkAt G E i) (v : ℕ) :
+  ∃ j ∈ E, v ≠ j ∧ G i j
+'Rainbow.ArmClosure.other' depends on axioms: [propext, Quot.sound]
+
+Rainbow.ArmClosure.relay {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {d : ℕ} {E : Finset ℕ}
+  (sub : E ⊆ Finset.range P.q) (tree : Rainbow.Spectrum.Forest E G)
+  (h : ∀ i ∈ E, P.Twin 1 i ∧ (Rainbow.ArmClosure.Offers P G d E i ∨ Rainbow.ArmClosure.ForkAt G E i)) (i : ℕ) :
+  i ∈ E → Rainbow.ArmClosure.Offers P G d E i
+'Rainbow.ArmClosure.relay' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.carried {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r : ℕ} {E : Finset ℕ} (hr : 1 ≤ r)
+  (s : ∀ (i j : ℕ), G i j → G j i) (_l : ∀ (i : ℕ), ¬G i i) (sub : E ⊆ Finset.range P.q)
+  (tree : Rainbow.Spectrum.Forest E G) (ends : Rainbow.ArmClosure.Ends P G r E) (i : ℕ) :
+  i ∈ E →
+    ∀ v ∈ E,
+      G i v →
+        Rainbow.ArmClosure.Guard P.vertices (P.Edge G) (r - 1) (Rainbow.Spectrum.Profile.base i)
+          (Rainbow.Spectrum.Profile.base v)
+'Rainbow.ArmClosure.carried' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.twoEdges {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r : ℕ} {E : Finset ℕ} (hr : 1 ≤ r)
+  (s : ∀ (i j : ℕ), G i j → G j i) (_l : ∀ (i : ℕ), ¬G i i) (sub : E ⊆ Finset.range P.q)
+  (tree : Rainbow.Spectrum.Forest E G) (ends : Rainbow.ArmClosure.Ends P G r E)
+  (many : ¬Rainbow.Spectrum.FewEdges E G) : Rainbow.ArmClosure.Obstruction P.vertices (P.Edge G) (r - 1) True
+'Rainbow.ArmClosure.twoEdges' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.seedOK {q r : ℕ} (hq : 3 ≤ q) (hr : 2 ≤ r) : Rainbow.ArmClosure.Input (Rainbow.ArmClosure.seed q r) r
+'Rainbow.ArmClosure.seedOK' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.quiet {r : ℕ} (q : ℕ) (hr : 2 ≤ r) : ¬Rainbow.ArmClosure.Far (Rainbow.ArmClosure.seed q r) r
+'Rainbow.ArmClosure.quiet' depends on axioms: [propext, Quot.sound]
+
+Rainbow.ArmClosure.pairs {q r i : ℕ} (hr : 2 ≤ r) (hi : i < q) (j : ℕ) : (Rainbow.ArmClosure.move r hi).Twin r j ↔ j = 0
+'Rainbow.ArmClosure.pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.singleWord {q i : ℕ} (r : ℕ) (hi : i < q) :
+  Rainbow.ArmClosure.Apply r (Rainbow.ArmClosure.seed q r) [(i, r)] (Rainbow.ArmClosure.move r hi)
+'Rainbow.ArmClosure.singleWord' depends on axioms: [propext, Quot.sound]
+
+Rainbow.ArmClosure.counter {q r i j : ℕ} (hr : 2 ≤ r) {G : ℕ → ℕ → Prop} (d : Rainbow.Stem.Handle q G 2)
+  (nearby : i ≤ 1) (remote : 2 ≤ j) (hi : i < q) (hj : j < q) :
+  (Rainbow.ArmClosure.move r hi).len = (Rainbow.ArmClosure.move r hj).len ∧
+    (Rainbow.ArmClosure.move r hi).m = (Rainbow.ArmClosure.move r hj).m ∧
+      (∀ (v : ℕ), (Rainbow.ArmClosure.move r hi).Twin r v ↔ (Rainbow.ArmClosure.move r hj).Twin r v) ∧
+        Rainbow.Substitution.Exact (Rainbow.ArmClosure.move r hi).vertices ((Rainbow.ArmClosure.move r hi).Edge G)
+            (2 * r + 1) ∧
+          Rainbow.Substitution.Exact (Rainbow.ArmClosure.move r hj).vertices ((Rainbow.ArmClosure.move r hj).Edge G)
+              (2 * r + 2) ∧
+            Filter.Tendsto (fun (k : ℕ) => ↑(Rainbow.ArmClosure.cost r hj G k) / ↑(Rainbow.ArmClosure.cost r hi G k))
+              Filter.atTop (nhds 0)
+'Rainbow.ArmClosure.counter' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.lineHandle {q : ℕ} (hq : 3 ≤ q) : Rainbow.Stem.Handle q Rainbow.Spectrum.line 2
+'Rainbow.ArmClosure.lineHandle' depends on axioms: [propext, Quot.sound]
+
+Rainbow.ArmClosure.test {r : ℕ} (hr : 2 ≤ r) :
+  (∀ (v : ℕ), (Rainbow.ArmClosure.move r ⋯).Twin r v ↔ (Rainbow.ArmClosure.move r ⋯).Twin r v) ∧
+    Filter.Tendsto
+      (fun (k : ℕ) =>
+        ↑(Rainbow.ArmClosure.cost r ⋯ Rainbow.Spectrum.line k) / ↑(Rainbow.ArmClosure.cost r ⋯ Rainbow.Spectrum.line k))
+      Filter.atTop (nhds 0)
+'Rainbow.ArmClosure.test' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.attachment {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {i : ℕ} (hi : i < P.q) (s : ℕ)
+  (u v : ℕ × ℕ) :
+  (Rainbow.ArmClosure.add P i s hi).Edge G u v ↔
+    P.Edge G u v ∨
+      ∃ (x : ℕ) (y : ℕ),
+        Rainbow.ChainRate.loose s x y ∧ u = Rainbow.ArmClosure.site i P.m x ∧ v = Rainbow.ArmClosure.site i P.m y
+'Rainbow.ArmClosure.attachment' depends on axioms: [propext, Quot.sound]
+
+Rainbow.ArmClosure.twinAdd {P : Rainbow.Spectrum.Profile} {i j r : ℕ} (hi : i < P.q) (s : ℕ) (h : P.Twin r j) :
+  (Rainbow.ArmClosure.add P i s hi).Twin r j
+'Rainbow.ArmClosure.twinAdd' depends on axioms: [propext, Quot.sound]
+
+Rainbow.ArmClosure.Input.addOne {P : Rainbow.Spectrum.Profile} {i s r : ℕ} (h : Rainbow.ArmClosure.Input P r)
+  (hi : i < P.q) (hs : s ≤ r) : Rainbow.ArmClosure.Input (Rainbow.ArmClosure.add P i s hi) r
+'Rainbow.ArmClosure.Input.addOne' depends on axioms: [propext, Quot.sound]
+
+Rainbow.ArmClosure.farAdd {P : Rainbow.Spectrum.Profile} {i s r : ℕ} (hi : i < P.q) (hs : s ≤ r) :
+  Rainbow.ArmClosure.Far (Rainbow.ArmClosure.add P i s hi) r ↔ Rainbow.ArmClosure.Far P r ∨ 2 ≤ i ∧ s = r
+'Rainbow.ArmClosure.farAdd' depends on axioms: [propext, Quot.sound]
+
+Rainbow.ArmClosure.Apply.append {P Q R : Rainbow.Spectrum.Profile} {r : ℕ} {U V : List (ℕ × ℕ)}
+  (u : Rainbow.ArmClosure.Apply r P U Q) (v : Rainbow.ArmClosure.Apply r Q V R) :
+  Rainbow.ArmClosure.Apply r P (U ++ V) R
+'Rainbow.ArmClosure.Apply.append' does not depend on any axioms
+
+Rainbow.ArmClosure.Apply.fold {P Q : Rainbow.Spectrum.Profile} {r : ℕ} {U : List (ℕ × ℕ)}
+  (u : Rainbow.ArmClosure.Apply r P U Q) (h : Rainbow.ArmClosure.Input P r) :
+  Q.q = P.q ∧
+    Rainbow.ArmClosure.Input Q r ∧
+      (Rainbow.ArmClosure.Far Q r ↔ Rainbow.ArmClosure.Far P r ∨ Rainbow.ArmClosure.Hit r U)
+'Rainbow.ArmClosure.Apply.fold' depends on axioms: [propext, Quot.sound]
+
+Rainbow.ArmClosure.wordLaw {P Q : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r : ℕ} {U : List (ℕ × ℕ)} (hr : 2 ≤ r)
+  (d : Rainbow.Stem.Handle P.q G 2) (h : Rainbow.ArmClosure.Input P r) (u : Rainbow.ArmClosure.Apply r P U Q) :
+  Rainbow.Graph.Connected (Q.Edge G) Q.vertices ∧
+    Rainbow.Spectrum.Two Q.vertices (Q.Edge G) ∧
+      Rainbow.Substitution.Exact Q.vertices (Q.Edge G)
+        (Rainbow.ArmClosure.index r (Rainbow.ArmClosure.Far P r ∨ Rainbow.ArmClosure.Hit r U))
+'Rainbow.ArmClosure.wordLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.ArmClosure.wordBarrier {P Q : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r a b : ℕ} {U : List (ℕ × ℕ)}
+  (hr : 2 ≤ r) (d : Rainbow.Stem.Handle P.q G 2) (h : Rainbow.ArmClosure.Input P r)
+  (u : Rainbow.ArmClosure.Apply r P U Q) (ap : 0 < a) (bp : 0 < b) (cop : a.Coprime b)
+  (g : Rainbow.Substitution.HasPower Q.vertices (Q.Edge G) (1 + ↑a / ↑b)) :
+  a = 1 ∧ b = Rainbow.ArmClosure.index r (Rainbow.ArmClosure.Far P r ∨ Rainbow.ArmClosure.Hit r U)
+'Rainbow.ArmClosure.wordBarrier' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,48 @@
+$ lean --version
+Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
+Checking git rev-parse HEAD and git status --porcelain --untracked-files=no
+mathlib
+c44e0c8ee63ca166450922a373c7409c5d26b00b
+plausible
+77e08eddc486491d7b9e470926b3dbe50319451a
+LeanSearchClient
+25078369972d295301f5a1e53c3e5850cf6d9d4c
+importGraph
+e6a9f0f5ee3ccf7443a0070f92b62f8db12ae82b
+proofwidgets
+c4919189477c3221e6a204008998b0d724f49904
+aesop
+5d50b08dedd7d69b3d9b3176e0d58a23af228884
+Qq
+fa4f7f15d97591a9cf3aa7724ba371c7fc6dda02
+batteries
+f5d04a9c4973d401c8c92500711518f7c656f034
+Cli
+02dbd02bc00ec4916e99b04b2245b30200e200d0
+LEAN_PATH consists of a fresh build directory and the package build paths.
+$ lean -j1 -DwarningAsError=true -o $BUILD/Rainbow.olean Rainbow.lean
+Source checks passed for 1 modules and 1 named public theorems and lemmas.
+PASS stable dependency prefix (1 modules)
+PASS fresh compilation
+$ lean -j1 -DwarningAsError=true Audit.lean
+MAIN BEGIN
+def Rainbow.level : Set ℕ → ℕ :=
+fun P => sInf P
+theorem Rainbow.existsLevel : ∀ {P : Set ℕ}, P.Nonempty → Rainbow.level P ∈ P :=
+fun {P} h => Nat.sInf_mem h
+'Rainbow.existsLevel' depends on axioms: [propext, Classical.choice, Quot.sound]
+MAIN END
+PASS transitive axiom audit for 2 declarations, union [Classical.choice, propext, Quot.sound]
+$ lean -j1 -DwarningAsError=true --run Replay.lean
+Rainbow  2 declarations
+2 entries, 0 identical repeats
+PASS kernel replay, 1 modules, 2 declarations, 1 theorem declarations
+SHA-256 of verification inputs
+55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea  lean-toolchain
+05cece61c2a1762ba7434fb16490c7939e12febe3cb909aa06e3b0debc1cfe9e  lakefile.toml
+5cce02b67552fa00f75fe1879b79b600adde0d5867784c4d32cb5eca2e1f3230  lake-manifest.json
+3449e4afdcd037a66de316963332cbf8e484b785614c7d62c9f8d6a34f2ad37a  Replay.lean
+d54c6440d439e9f9ce31086d0c7c2c8ea79e38820af432f2a5ada25a5ffaec22  Audit.lean
+f6b9b727946cc05e768e199aea2eeb867ca06f9ce576f82700a5ce9062551d00  Rainbow.lean
+c70152723d98ff5c6203d3e9d8f0dfb0630ea1dbb9edd635dc7877b9e0d536ba  verify.py
+PASS all checks
