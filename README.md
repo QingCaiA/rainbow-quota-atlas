@@ -9,7 +9,7 @@
 [论文与主定理](THEOREMS.md)　·　[证明依赖](DEPENDENCIES.md)　·　[固定版本与 DOI](ARCHIVE.md)　·　[复核与引用](CITATION.md)　·　[English](ENGLISH.md)
 
 > **实验定位与 AI 分工置顶说明（Important Scope & Human–AI Disclosure）：**  
-> 本总库汇总的是 **2026 年 12 月 12–13 日**一次由研究者（**QingCaiA / Qiaoyi Huang**）发起、由 **OpenAI Codex（GPT-6.3 Astra）** 执行完成的探索性 AI 自动化数学研究实验归档。所链各轮项目的数学论证、Lean 4 形式化源码、核验脚本及文字说明均由 Codex 生成，**发起人尚未对底层数学证明作个人独立核验**。此处汇总的 58 个已公开版本与对应 Zenodo DOI 均为可复核的实验记录与数据集，**不应视为 58 篇或 97 篇独立同行评审人类论文**；全部结果均未经外部同行评审，亦不据此主张全球优先权。完整人机分工、交互证据与实证审计见主审计仓库：[QingCaiA/codex-math-research-audit](https://github.com/QingCaiA/codex-math-research-audit)。
+> 本总库汇总的是 **2026 年 12 月 12–13 日**一次由研究者（**QingCaiA**）发起、由 **OpenAI Codex（GPT-6.3 Astra）** 执行完成的探索性 AI 自动化数学研究实验归档。所链各轮项目的数学论证、Lean 4 形式化源码、核验脚本及文字说明均由 Codex 生成，**发起人尚未对底层数学证明作个人独立核验**。此处汇总的 58 个已公开版本与对应 Zenodo DOI 均为可复核的实验记录与数据集，**不应视为 58 篇或 97 篇独立同行评审人类论文**；全部结果均未经外部同行评审，亦不据此主张全球优先权。完整人机分工、交互证据与实证审计见主审计仓库：[QingCaiA/codex-math-research-audit](https://github.com/QingCaiA/codex-math-research-audit)。
 
 预先指定每种颜色必须涂多少条边。完全图大到什么程度，才能对**每一份**合法配额都找到一个染色，避开指定的彩虹图？
 
